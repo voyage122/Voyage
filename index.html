@@ -352,40 +352,33 @@
                     <p class="text-[10px] text-slate-400 mt-0.5">Atención 24/7 y comunidad global Voyage:</p>
                 </div>
 
-                <!-- Soporte en WhatsApp -->
-                <div class="grid grid-cols-2 gap-2.5">
-                    <a href="https://wa.me/5493884554597" target="_blank" rel="noopener noreferrer" class="bg-[#0c0c0e] hover:bg-emerald-500/10 border border-emerald-500/15 rounded-xl p-3 flex items-center space-x-2.5 transition">
-                        <span class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-sm shrink-0">💬</span>
+                <!-- Soporte Único Oficial en Telegram -->
+                <a href="https://t.me/voyagead" target="_blank" rel="noopener noreferrer" class="w-full bg-[#0c0c0e] hover:bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-3.5 flex items-center justify-between transition">
+                    <div class="flex items-center space-x-3">
+                        <span class="w-9 h-9 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-base shrink-0">💬</span>
                         <div>
-                            <p class="text-xs font-bold text-white leading-tight">Paula</p>
-                            <p class="text-[10px] text-emerald-400">Soporte</p>
+                            <p class="text-xs font-bold text-white leading-tight">Soporte Oficial Voyage</p>
+                            <p class="text-[10px] text-emerald-400">Atención directa y comprobantes</p>
                         </div>
-                    </a>
+                    </div>
+                    <span class="text-xs font-bold text-emerald-400">Contactar →</span>
+                </a>
 
-                    <a href="https://wa.me/5493884554603" target="_blank" rel="noopener noreferrer" class="bg-[#0c0c0e] hover:bg-emerald-500/10 border border-emerald-500/15 rounded-xl p-3 flex items-center space-x-2.5 transition">
-                        <span class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-sm shrink-0">💬</span>
-                        <div>
-                            <p class="text-xs font-bold text-white leading-tight">Angela</p>
-                            <p class="text-[10px] text-emerald-400">Soporte</p>
-                        </div>
-                    </a>
-                </div>
-
-                <!-- Redes y Grupos -->
+                <!-- Canal y Comunidad en Telegram -->
                 <div class="grid grid-cols-2 gap-2.5">
-                    <a href="https://t.me/aerion_11" target="_blank" rel="noopener noreferrer" class="bg-[#0c0c0e] hover:bg-sky-500/10 border border-sky-400/15 rounded-xl p-3 flex items-center space-x-2.5 transition">
+                    <a href="https://t.me/+wtQmzVqcEbI0ZmJh" target="_blank" rel="noopener noreferrer" class="bg-[#0c0c0e] hover:bg-sky-500/10 border border-sky-400/15 rounded-xl p-3 flex items-center space-x-2.5 transition">
                         <span class="w-8 h-8 rounded-full bg-sky-500/20 text-sky-300 flex items-center justify-center text-sm shrink-0">📢</span>
                         <div>
-                            <p class="text-xs font-bold text-white leading-tight">Telegram</p>
-                            <p class="text-[10px] text-sky-300">Canal</p>
+                            <p class="text-xs font-bold text-white leading-tight">Canal</p>
+                            <p class="text-[10px] text-sky-300">Telegram</p>
                         </div>
                     </a>
 
-                    <a href="https://chat.whatsapp.com/K6ehZS21yglBe5qkQFuox9" target="_blank" rel="noopener noreferrer" class="bg-[#0c0c0e] hover:bg-[#F3D078]/5 border border-[#F3D078]/15 rounded-xl p-3 flex items-center space-x-2.5 transition">
+                    <a href="https://t.me/+_WGS49CtnDE2NDlh" target="_blank" rel="noopener noreferrer" class="bg-[#0c0c0e] hover:bg-[#F3D078]/5 border border-[#F3D078]/15 rounded-xl p-3 flex items-center space-x-2.5 transition">
                         <span class="w-8 h-8 rounded-full bg-[#F3D078]/15 text-[#F3D078] flex items-center justify-center text-sm shrink-0">👥</span>
                         <div>
                             <p class="text-xs font-bold text-white leading-tight">Comunidad</p>
-                            <p class="text-[10px] text-[#F3D078]">Grupo WA</p>
+                            <p class="text-[10px] text-[#F3D078]">Grupo TG</p>
                         </div>
                     </a>
                 </div>
@@ -1173,9 +1166,9 @@
             depositInput.value = '';
             cerrarModal('modal-deposito');
 
-            const telegramUrl = `https://t.me/aerion_11`; 
+            const telegramUrl = `https://t.me/voyagead`; 
             window.open(telegramUrl, '_blank');
-            mostrarCartel(`Tu solicitud de depósito por $${montoEnArs.toLocaleString()} ARS quedó registrada en la bitácora. Envía el comprobante para su acreditación.`, "DEPÓSITO NOTIFICADO", "💳");
+            mostrarCartel(`Tu solicitud de depósito por $${montoEnArs.toLocaleString()} ARS quedó registrada en la bitácora. Envía el comprobante a Soporte para su acreditación.`, "DEPÓSITO NOTIFICADO", "💳");
         }
 
         async function contarReferidosYValidarComision() {
