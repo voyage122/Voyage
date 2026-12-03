@@ -538,7 +538,7 @@
             <div id="deposit-sec-ars" class="space-y-2.5">
                 <p class="text-xs text-slate-300">1. Transfiere al CBU oficial de <strong class="text-[#F3D078]">VOYAGE</strong>:</p>
                 <div class="bg-[#050506] border border-[#F3D078]/25 p-3 rounded-xl flex justify-between items-center">
-                    <span id="cbu-text" class="text-xs font-mono font-bold text-white select-all">4530000800021591535405</span>
+                    <span id="cbu-text" class="text-xs font-mono font-bold text-white select-all">4530000800013866529417</span>
                     <button onclick="copiarCbu()" class="gold-gradient text-slate-950 text-[11px] font-extrabold px-3 py-1.5 rounded-lg transition shrink-0 ml-2">Copiar</button>
                 </div>
             </div>
@@ -1584,7 +1584,7 @@
         function copiarCbu() {
             const cbuText = document.getElementById('cbu-text').innerText;
             navigator.clipboard.writeText(cbuText).then(() => {
-                mostrarCartel("CBU 4530000800021591535405 copiado. Ya podés pegarlo en tu app bancaria o billetera.", "¡CBU COPIADO!", "📋");
+                mostrarCartel("CBU 4530000800013866529417 copiado. Ya podés pegarlo en tu app bancaria o billetera.", "¡CBU COPIADO!", "📋");
             });
         }
 
