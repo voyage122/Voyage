@@ -134,6 +134,18 @@
                         </button>
                     </div>
                 </form>
+
+                <!-- Accesos rápidos Soporte y WhatsApp en Login -->
+                <div class="grid grid-cols-2 gap-2.5 pt-5">
+                    <a href="https://t.me/voyagead" target="_blank" rel="noopener noreferrer" class="bg-[#0c0c0e] hover:bg-emerald-500/10 border border-emerald-500/20 rounded-xl py-2.5 px-3 flex items-center justify-center space-x-2 transition">
+                        <span class="text-sm">💬</span>
+                        <span class="text-[11px] font-bold text-white">Soporte</span>
+                    </a>
+                    <a href="https://chat.whatsapp.com/HVveVaVnb3h5bZ52AaCCXf?s=cl&p=a&iam=2" target="_blank" rel="noopener noreferrer" class="bg-[#0c0c0e] hover:bg-[#25D366]/10 border border-[#25D366]/25 rounded-xl py-2.5 px-3 flex items-center justify-center space-x-2 transition">
+                        <span class="text-sm">📲</span>
+                        <span class="text-[11px] font-bold text-[#4ade80]">Grupo WPP</span>
+                    </a>
+                </div>
             </div>
 
             <!-- Enlace inferior -->
@@ -178,7 +190,7 @@
                     <span class="w-8 h-8 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center font-extrabold text-sm shadow">💸</span>
                     <div class="text-left">
                         <p class="text-xs font-extrabold text-white uppercase tracking-wider">Retirar</p>
-                        <p class="text-[10px] text-emerald-300">Cobrar fondos</p>
+                        <p class="text-[10px] text-emerald-300">Lun-Sáb 9-21hs</p>
                     </div>
                 </button>
             </div>
@@ -345,24 +357,31 @@
                 </div>
             </div>
 
-            <!-- Centro de Soporte -->
+            <!-- Centro de Soporte y Comunidad -->
             <div class="aero-glass rounded-2xl p-4 space-y-3">
                 <div>
                     <h3 class="font-bold text-xs text-[#F3D078] uppercase tracking-wider">🎧 Canales y Soporte</h3>
-                    <p class="text-[10px] text-slate-400 mt-0.5">Atención 24/7 y comunidad global Voyage:</p>
+                    <p class="text-[10px] text-slate-400 mt-0.5">Atención Lun a Sáb de 9:00 a 21:00 hs • Depósitos abiertos 24 hs:</p>
                 </div>
 
-                <!-- Soporte Único Oficial en Telegram -->
-                <a href="https://t.me/voyagead" target="_blank" rel="noopener noreferrer" class="w-full bg-[#0c0c0e] hover:bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-3.5 flex items-center justify-between transition">
-                    <div class="flex items-center space-x-3">
-                        <span class="w-9 h-9 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-base shrink-0">💬</span>
+                <!-- Soporte Oficial Telegram + Grupo Oficial WhatsApp lado a lado -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <a href="https://t.me/voyagead" target="_blank" rel="noopener noreferrer" class="bg-[#0c0c0e] hover:bg-emerald-500/10 border border-emerald-500/25 rounded-xl p-3 flex items-center space-x-2.5 transition">
+                        <span class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-sm shrink-0">💬</span>
                         <div>
-                            <p class="text-xs font-bold text-white leading-tight">Soporte Oficial Voyage</p>
-                            <p class="text-[10px] text-emerald-400">Atención directa y comprobantes</p>
+                            <p class="text-xs font-bold text-white leading-tight">Soporte</p>
+                            <p class="text-[10px] text-emerald-400">Telegram Oficial</p>
                         </div>
-                    </div>
-                    <span class="text-xs font-bold text-emerald-400">Contactar →</span>
-                </a>
+                    </a>
+
+                    <a href="https://chat.whatsapp.com/HVveVaVnb3h5bZ52AaCCXf?s=cl&p=a&iam=2" target="_blank" rel="noopener noreferrer" class="bg-[#0c0c0e] hover:bg-[#25D366]/10 border border-[#25D366]/30 rounded-xl p-3 flex items-center space-x-2.5 transition">
+                        <span class="w-8 h-8 rounded-full bg-[#25D366]/20 text-[#4ade80] flex items-center justify-center text-sm shrink-0">📲</span>
+                        <div>
+                            <p class="text-xs font-bold text-white leading-tight">WhatsApp</p>
+                            <p class="text-[10px] text-[#4ade80]">Unirse al Grupo</p>
+                        </div>
+                    </a>
+                </div>
 
                 <!-- Canal y Comunidad en Telegram -->
                 <div class="grid grid-cols-2 gap-2.5">
@@ -565,9 +584,13 @@
                 <p id="deposit-usdt-preview" class="hidden text-[11px] text-emerald-300 font-semibold text-right">Se acreditarán: $0 ARS</p>
             </div>
 
+            <div class="bg-[#F3D078]/10 border border-[#F3D078]/25 rounded-xl p-2.5 text-[10px] text-slate-300 leading-relaxed">
+                📥 <strong>Depósitos abiertos las 24 hs:</strong> Envía el comprobante junto con el número de teléfono con el que te registraste.
+            </div>
+
             <div class="flex space-x-2.5 pt-1">
                 <button onclick="cerrarModal('modal-deposito')" class="w-1/3 bg-[#0c0c0e] hover:bg-slate-900 text-slate-300 font-bold py-2.5 rounded-xl text-[11px] transition">Cancelar</button>
-                <button onclick="notificarDepositoTelegram()" class="w-2/3 gold-gradient text-slate-950 font-extrabold py-2.5 rounded-xl text-[11px] transition shadow">📲 Enviar Comprobante</button>
+                <button onclick="notificarDepositoTelegram()" class="w-2/3 gold-gradient text-slate-950 font-extrabold py-2.5 rounded-xl text-[11px] transition shadow">📲 Notificar Depósito</button>
             </div>
         </div>
     </div>
@@ -618,8 +641,9 @@
                 </div>
             </div>
 
-            <div class="bg-emerald-500/10 border border-emerald-400/25 rounded-xl p-2.5 text-[10px] text-slate-300 leading-relaxed">
-                ✔️ Requisito: Tener tu Visa aprobada y poseer al menos <strong>1 itinerario de viaje activo</strong>.
+            <div class="bg-emerald-500/10 border border-emerald-400/25 rounded-xl p-2.5 text-[10px] text-slate-300 leading-relaxed space-y-1">
+                <p>🕒 <strong>Horario Operativo:</strong> Lunes a Sábado de <strong>09:00 a 21:00 hs</strong>.</p>
+                <p>✔️ Requisito: Visa aprobada y al menos <strong>1 itinerario de viaje activo</strong>.</p>
             </div>
 
             <div class="flex space-x-2.5 pt-1">
@@ -667,6 +691,25 @@
         let sincronizandoTabla = false;
         let depositoMetodoActual = 'ARS';
         let retiroMetodoActual = 'ARS';
+
+        // Validación de Horario Operativo Argentina: Lunes a Sábado de 09:00 a 21:00 hs
+        function verificarHorarioOperativo() {
+            const ahora = new Date();
+            const argString = ahora.toLocaleString("en-US", { timeZone: "America/Argentina/Buenos_Aires" });
+            const argDate = new Date(argString);
+            const dia = argDate.getDay(); // 0 = Domingo, 1 = Lunes ... 6 = Sábado
+            const hora = argDate.getHours();
+            const minutos = argDate.getMinutes();
+
+            const esDiaHabil = dia >= 1 && dia <= 6; // Lunes a Sábado
+            const esHoraHabil = hora >= 9 && hora < 21; // 09:00 a 20:59 (cierra a las 21:00)
+            const horaFormateada = `${String(hora).padStart(2, '0')}:${String(minutos).padStart(2, '0')} hs`;
+
+            return {
+                enHorario: esDiaHabil && esHoraHabil,
+                horaFormateada
+            };
+        }
 
         function mostrarCartel(mensaje, titulo = "VOYAGE PASSPORT", icono = "🌎") {
             const modal = document.getElementById('aerion-alert-modal');
@@ -1168,7 +1211,7 @@
 
             const telegramUrl = `https://t.me/voyagead`; 
             window.open(telegramUrl, '_blank');
-            mostrarCartel(`Tu solicitud de depósito por $${montoEnArs.toLocaleString()} ARS quedó registrada en la bitácora. Envía el comprobante a Soporte para su acreditación.`, "DEPÓSITO NOTIFICADO", "💳");
+            mostrarCartel(`Tu solicitud de depósito por $${montoEnArs.toLocaleString()} ARS quedó registrada en la bitácora. Envía el comprobante y tu número registrado (${currentUserPhone}) a Soporte para su acreditación.`, "DEPÓSITO NOTIFICADO", "💳");
         }
 
         async function contarReferidosYValidarComision() {
@@ -1426,6 +1469,18 @@
         }
 
         async function procesarSolicitudRetiro() {
+            // 1. Validación estricta de horario operativo: Lunes a Sábado de 09:00 a 21:00 hs (Hora Argentina)
+            const estadoHorario = verificarHorarioOperativo();
+            if (!estadoHorario.enHorario) {
+                cerrarModal('modal-retiro');
+                mostrarCartel(
+                    `Nos encontramos fuera de servicio operativo (Hora actual: ${estadoHorario.horaFormateada}). Nuestro horario de atención y retiros es de Lunes a Sábado de 09:00 a 21:00 hs.`,
+                    "FUERA DE SERVICIO OPERATIVO",
+                    "🕒"
+                );
+                return;
+            }
+
             const withdrawInput = document.getElementById('withdraw-amount');
             const monto = parseFloat(withdrawInput.value);
 
@@ -1469,16 +1524,6 @@
             }
 
             const ahora = Date.now();
-
-            if (currentUserData.last_withdraw_timestamp && (ahora - currentUserData.last_withdraw_timestamp) < DIA_MS) {
-                const tiempoRestanteMs = DIA_MS - (ahora - currentUserData.last_withdraw_timestamp);
-                const horasRestantes = Math.floor(tiempoRestanteMs / (1000 * 60 * 60));
-                const minutosRestantes = Math.floor((tiempoRestanteMs % (1000 * 60 * 60)) / (1000 * 60));
-
-                mostrarCartel(`Solo puedes realizar 1 retiro cada 24 hs. Podrás volver en ${horasRestantes}h y ${minutosRestantes}m.`, "LÍMITE DIARIO", "⏳");
-                return;
-            }
-
             const comision = Math.round(monto * 0.10);
             const montoNetoArs = monto - comision;
             const montoNetoUsdt = (montoNetoArs / COTIZACION_USDT).toFixed(2);
