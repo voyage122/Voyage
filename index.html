@@ -1,1614 +1,1332 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Voyage - Passport to the World</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Firebase SDK (v9 Compat) -->
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VOYAGE — Passport to the World</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #08090c;
+      --bg-card: #11131a;
+      --bg-card-elevated: #171a24;
+      --gold-primary: #d4af37;
+      --gold-light: #f3d778;
+      --gold-dark: #9e7e1e;
+      --text-main: #f4f5f7;
+      --text-muted: #9ca3af;
+      --border-gold: rgba(212, 175, 55, 0.25);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --success: #10b981;
+      --danger: #ef4444;
+      --whatsapp: #25d366;
+    }
 
-    <style>
-        body {
-            background: radial-gradient(circle at 50% 0%, #1c1c22 0%, #0c0c0e 60%, #060607 100%);
-            background-attachment: fixed;
-            color: #F1F5F9;
-        }
-        .aero-glass {
-            background: rgba(18, 18, 22, 0.78);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(243, 208, 120, 0.12);
-            box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.9);
-        }
-        .aero-glass:hover {
-            border-color: rgba(243, 208, 120, 0.3);
-        }
-        .aero-input {
-            background: rgba(10, 10, 12, 0.85);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #F8FAFC;
-        }
-        .aero-input:focus {
-            border-color: #F3D078;
-            box-shadow: 0 0 0 2px rgba(243, 208, 120, 0.1);
-            outline: none;
-        }
-        .gold-gradient {
-            background: linear-gradient(135deg, #F9E2A8 0%, #D4AF37 50%, #A67C1E 100%);
-        }
-        .gold-gradient:hover {
-            filter: brightness(1.08);
-        }
-        @keyframes modalPop {
-            0% { opacity: 0; transform: scale(0.93) translateY(8px); }
-            100% { opacity: 1; transform: scale(1) translateY(0); }
-        }
-        .animate-modal {
-            animation: modalPop 0.22s ease-out forwards;
-        }
-        .passport-black {
-            background: linear-gradient(135deg, #24242b 0%, #0f0f12 50%, #050506 100%);
-            border: 1px solid rgba(243, 208, 120, 0.2);
-            box-shadow: 0 15px 35px rgba(0,0,0,0.85);
-        }
-        .passport-gold {
-            background: linear-gradient(135deg, #F9E2A8 0%, #E5B84B 35%, #D4AF37 70%, #9E7614 100%);
-            border: 1px solid rgba(255, 255, 255, 0.4);
-            box-shadow: 0 20px 45px rgba(212, 175, 55, 0.35);
-        }
-    </style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: radial-gradient(circle at top center, rgba(212, 175, 55, 0.08) 0%, var(--bg-obsidian) 55%);
+      position: relative;
+      padding-bottom: 85px;
+      border-left: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      background: rgba(8, 9, 12, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-gold);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-primary);
+      font-weight: 800;
+      background: rgba(212, 175, 55, 0.1);
+    }
+
+    .brand-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 0.62rem;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* Auth Screen */
+    .auth-container {
+      padding: 36px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 85vh;
+    }
+
+    .auth-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      padding: 28px 22px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg-obsidian);
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 22px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .auth-tab {
+      padding: 10px;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: 0.2s;
+    }
+
+    .auth-tab.active {
+      background: linear-gradient(135deg, var(--gold-primary), var(--gold-dark));
+      color: #08090c;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-input:focus, .form-select:focus {
+      border-color: var(--gold-primary);
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.15s, opacity 0.2s;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-primary));
+      color: #08090c;
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.25);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+    }
+
+    .btn-whatsapp {
+      background: rgba(37, 211, 102, 0.14);
+      border: 1px solid rgba(37, 211, 102, 0.45);
+      color: #4ade80;
+    }
+
+    .btn-sm {
+      padding: 9px 12px;
+      font-size: 0.8rem;
+    }
+
+    /* Sections */
+    .view-section {
+      display: none;
+      padding: 18px 18px 24px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .card-gold {
+      background: linear-gradient(160deg, #171a24 0%, #0f1117 100%);
+      border: 1px solid var(--border-gold);
+    }
+
+    .balance-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--text-muted);
+    }
+
+    .balance-amount {
+      font-family: 'Cinzel', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin: 4px 0;
+    }
+
+    .balance-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .support-community-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    /* Schedule Banner */
+    .schedule-box {
+      background: rgba(212, 175, 55, 0.08);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+
+    .schedule-box strong {
+      color: var(--gold-light);
+    }
+
+    /* Plans Grid */
+    .plan-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .plan-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.15);
+      color: var(--gold-light);
+      border: 1px solid var(--border-gold);
+    }
+
+    .plan-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.15rem;
+      color: var(--gold-light);
+      margin-bottom: 4px;
+    }
+
+    .plan-dest {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .plan-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--bg-obsidian);
+      padding: 10px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-main);
+    }
+
+    .stat-lbl {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Copy Box */
+    .copy-box {
+      background: var(--bg-obsidian);
+      border: 1px dashed var(--border-gold);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 6px;
+      margin-bottom: 12px;
+    }
+
+    .copy-text {
+      font-family: monospace;
+      font-size: 0.82rem;
+      color: var(--gold-light);
+      word-break: break-all;
+    }
+
+    .copy-btn {
+      background: rgba(212, 175, 55, 0.18);
+      color: var(--gold-light);
+      border: 1px solid var(--border-gold);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      background: rgba(11, 13, 18, 0.95);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-gold);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px 12px;
+      z-index: 50;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0;
+      transition: color 0.2s;
+    }
+
+    .nav-item.active {
+      color: var(--gold-light);
+    }
+
+    .nav-icon {
+      font-size: 1.2rem;
+    }
+
+    /* Modal / Alert Overlay */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.75);
+    }
+
+    .modal-icon {
+      font-size: 2.4rem;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.15rem;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+    }
+
+    .modal-body {
+      font-size: 0.88rem;
+      color: var(--text-main);
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    /* History List */
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .tx-item:last-child {
+      border-bottom: none;
+    }
+
+    .tx-title {
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .tx-date {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .tx-amount {
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
 </head>
-<body class="font-sans antialiased min-h-screen flex flex-col">
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">V</div>
+        <div>
+          <div class="brand-title">VOYAGE</div>
+          <div class="brand-sub">Passport to the World</div>
+        </div>
+      </div>
+      <div class="status-pill" id="header-status-pill">
+        <span class="status-dot" id="header-status-dot"></span>
+        <span id="header-status-text">Verificando...</span>
+      </div>
+    </header>
 
-    <!-- PANTALLA DE AUTENTICACIÓN -->
-    <div id="auth-screen" class="flex-1 flex flex-col justify-between max-w-md mx-auto w-full relative overflow-hidden">
-        
-        <!-- Cabecera Superior -->
-        <div class="relative pt-12 pb-8 px-6 text-center select-none">
-            <div class="absolute inset-x-0 top-4 flex justify-center pointer-events-none opacity-[0.04]">
-                <span class="text-7xl font-black tracking-[0.25em] text-[#F3D078]">VOYAGE</span>
-            </div>
-            
-            <img src="logo.png" alt="Logo Voyage" class="w-20 h-auto mx-auto mb-3 object-contain drop-shadow-lg relative z-10" onerror="this.src='logo.PNG'">
-            <h1 class="text-2xl font-extrabold tracking-[0.28em] uppercase text-transparent bg-clip-text bg-gradient-to-r from-[#F9E2A8] via-[#D4AF37] to-[#A67C1E] relative z-10">
-                VOYAGE
-            </h1>
-            <p class="text-[10px] font-semibold tracking-[0.4em] text-slate-300 uppercase mt-1.5 relative z-10">
-                PASSPORT TO THE WORLD
-            </p>
+    <!-- AUTH VIEW -->
+    <div id="auth-view" class="auth-container">
+      <div class="auth-card">
+        <div style="text-align:center; margin-bottom:20px;">
+          <h2 style="font-family:'Cinzel',serif; color:var(--gold-light); letter-spacing:1.5px;">ACCESO A BORDO</h2>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Gestioná tus itinerarios y rendimientos internacionales</p>
         </div>
 
-        <!-- Tarjeta Principal Redondeada -->
-        <div class="flex-1 bg-[#0a0a0c]/95 backdrop-blur-xl border-t border-x border-[#F3D078]/20 rounded-t-[2.2rem] px-7 pt-8 pb-10 shadow-[0_-15px_40px_rgba(0,0,0,0.9)] flex flex-col justify-between">
+        <div class="auth-tabs">
+          <div class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Iniciar Sesión</div>
+          <div class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Registrarme</div>
+        </div>
+
+        <!-- Login Form -->
+        <form id="form-login" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label class="form-label">Número de Teléfono (WhatsApp)</label>
+            <input type="tel" id="login-phone" class="form-input" placeholder="Ej: 1123456789" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Contraseña</label>
+            <input type="password" id="login-pass" class="form-input" placeholder="••••••••" required />
+          </div>
+          <button type="submit" class="btn btn-gold">Ingresar a mi Pasaporte</button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="form-register" class="hidden" onsubmit="handleRegister(event)">
+          <div class="form-group">
+            <label class="form-label">Nombre Completo</label>
+            <input type="text" id="reg-name" class="form-input" placeholder="Tu nombre y apellido" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Número de Teléfono (Con el que notificarás depósitos)</label>
+            <input type="tel" id="reg-phone" class="form-input" placeholder="Ej: 1123456789" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Contraseña</label>
+            <input type="password" id="reg-pass" class="form-input" placeholder="Creá una contraseña segura" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Código de Invitación (Obligatorio)</label>
+            <input type="text" id="reg-invite" class="form-input" placeholder="Ingresá tu código VIP" required />
+          </div>
+          <button type="submit" class="btn btn-gold">Emitir Pasaporte VOYAGE</button>
+        </form>
+
+        <!-- Direct Support & Community in Auth -->
+        <div class="support-community-grid" style="margin-top:18px;">
+          <a href="https://t.me/voyagead" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+            💬 Soporte
+          </a>
+          <a href="https://chat.whatsapp.com/HVveVaVnb3h5bZ52AaCCXf?s=cl&p=a&iam=2" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm">
+            👥 Grupo WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN DASHBOARD SHELL -->
+    <div id="main-app" class="hidden">
+      <!-- 1. INICIO -->
+      <section id="sec-home" class="view-section active">
+        <div class="card card-gold">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
             <div>
-                <div class="text-center mb-7">
-                    <h2 id="auth-title" class="text-sm font-extrabold tracking-[0.18em] uppercase text-white">
-                        CREAR CUENTA
-                    </h2>
-                    <div class="flex items-center justify-center space-x-3 mt-3">
-                        <span class="h-[1px] w-12 bg-gradient-to-r from-transparent to-[#D4AF37]/45"></span>
-                        <span class="w-1.5 h-1.5 rounded-full bg-[#D4AF37] shadow-[0_0_8px_#D4AF37]"></span>
-                        <span class="h-[1px] w-12 bg-gradient-to-l from-transparent to-[#D4AF37]/45"></span>
-                    </div>
-                </div>
-
-                <form id="auth-form" onsubmit="handleAuth(event)" class="space-y-5" autocomplete="off">
-                    <!-- Campo 1: Teléfono con prefijo +54 -->
-                    <div class="flex items-center border-b border-white/10 focus-within:border-[#F3D078] pb-3 transition-colors">
-                        <span class="text-sm font-bold text-[#F3D078] mr-2.5 select-none">+54</span>
-                        <input type="tel" id="phone" placeholder="Número de teléfono móvil" required autocomplete="none" class="w-full bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none">
-                    </div>
-
-                    <!-- Campo 2: Contraseña -->
-                    <div class="flex items-center border-b border-white/10 focus-within:border-[#F3D078] pb-3 transition-colors">
-                        <input type="password" id="password" placeholder="Contraseña" required autocomplete="new-password" class="w-full bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none">
-                        <button type="button" onclick="togglePasswordVisibility('password')" class="text-slate-400 hover:text-[#F3D078] ml-2 focus:outline-none">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                            </svg>
-                        </button>
-                    </div>
-
-                    <!-- Campos de Registro -->
-                    <div id="register-fields" class="space-y-5">
-                        <!-- Confirmar Contraseña -->
-                        <div class="flex items-center border-b border-white/10 focus-within:border-[#F3D078] pb-3 transition-colors">
-                            <input type="password" id="confirm-password" placeholder="Confirmar contraseña" autocomplete="new-password" class="w-full bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none">
-                        </div>
-
-                        <!-- Código de Invitación Obligatorio (Validado por JS para no bloquear Login) -->
-                        <div class="flex items-center border-b border-white/10 focus-within:border-[#F3D078] pb-3 transition-colors">
-                            <input type="text" id="invite-code" placeholder="Código de invitación (Obligatorio)" autocomplete="off" class="w-full bg-transparent text-sm text-[#F3D078] font-mono placeholder-slate-500 focus:outline-none uppercase">
-                        </div>
-                    </div>
-
-                    <!-- Botón Principal -->
-                    <div class="pt-3">
-                        <button type="submit" id="submit-btn" class="w-full gold-gradient text-slate-950 font-extrabold py-3.5 rounded-full text-xs tracking-widest uppercase transition shadow-[0_6px_20px_rgba(212,175,55,0.22)]">
-                            Crear cuenta
-                        </button>
-                    </div>
-                </form>
+              <div class="balance-label">Saldo Disponible</div>
+              <div class="balance-amount" id="ui-balance">$0 ARS</div>
+              <div class="balance-sub" id="ui-balance-usdt">≈ 0.00 USDT (1 USDT = $1.700 ARS)</div>
             </div>
-
-            <!-- Enlace inferior -->
-            <div class="text-center pt-6">
-                <p id="auth-switch-prompt" class="text-xs text-slate-400">
-                    ¿Ya tienes una cuenta? 
-                    <button type="button" onclick="switchTab('login')" class="text-[#F3D078] font-bold hover:underline ml-1">Inicia sesión ahora</button>
-                </p>
+            <div style="text-align:right;">
+              <span style="font-size:0.72rem; color:var(--gold-light); background:rgba(212,175,55,0.12); padding:4px 8px; border-radius:8px; border:1px solid var(--border-gold);">
+                ID: <strong id="ui-user-code">VOY-0000</strong>
+              </span>
             </div>
+          </div>
+
+          <div class="quick-actions">
+            <button class="btn btn-gold btn-sm" onclick="navigateTo('sec-wallet', 'deposit')">+ Depositar</button>
+            <button class="btn btn-outline btn-sm" onclick="navigateTo('sec-wallet', 'withdraw')">↑ Retirar</button>
+          </div>
+
+          <div class="support-community-grid">
+            <a href="https://t.me/voyagead" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+              💬 Soporte Oficial
+            </a>
+            <a href="https://chat.whatsapp.com/HVveVaVnb3h5bZ52AaCCXf?s=cl&p=a&iam=2" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm">
+              👥 Grupo WhatsApp
+            </a>
+          </div>
         </div>
-    </div>
 
-    <!-- PANEL PRINCIPAL DE 4 PESTAÑAS -->
-    <div id="app-screen" class="hidden flex-1 flex flex-col pb-24">
-        <header class="bg-[#08080a]/85 backdrop-blur-xl border-b border-white/5 p-4 flex justify-between items-center sticky top-0 z-20">
-            <div class="flex items-center space-x-2.5">
-                <img src="logo.png" alt="Voyage" class="w-8 h-8 object-contain" onerror="this.src='logo.PNG'">
-                <div>
-                    <h2 class="text-sm font-extrabold text-white leading-none tracking-widest">VOYAGE</h2>
-                    <p class="text-[9px] text-[#F3D078] tracking-wider uppercase mt-0.5">Passport to the World</p>
-                </div>
-            </div>
-            <div class="bg-[#F3D078]/5 border border-[#F3D078]/25 px-3.5 py-1.5 rounded-full text-[#F3D078] text-xs font-bold font-mono">
-                ARS <span id="user-balance">0</span>
-            </div>
-        </header>
-
-        <!-- PESTAÑA 1: INICIO (DESTINOS) -->
-        <main id="view-inicio" class="p-4 space-y-4 max-w-lg mx-auto w-full flex-1">
-            
-            <!-- Accesos Rápidos: Depositar y Retirar -->
-            <div class="grid grid-cols-2 gap-3">
-                <button onclick="abrirModalDeposito()" class="aero-glass rounded-2xl p-3.5 flex items-center justify-center space-x-2.5 hover:bg-[#F3D078]/5 transition active:scale-95">
-                    <span class="w-8 h-8 rounded-full gold-gradient text-slate-950 flex items-center justify-center font-extrabold text-sm shadow">💳</span>
-                    <div class="text-left">
-                        <p class="text-xs font-extrabold text-white uppercase tracking-wider">Depositar</p>
-                        <p class="text-[10px] text-[#F3D078]">Cargar saldo</p>
-                    </div>
-                </button>
-
-                <button onclick="abrirModalRetiro()" class="aero-glass rounded-2xl p-3.5 flex items-center justify-center space-x-2.5 hover:bg-emerald-500/5 transition active:scale-95">
-                    <span class="w-8 h-8 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center font-extrabold text-sm shadow">💸</span>
-                    <div class="text-left">
-                        <p class="text-xs font-extrabold text-white uppercase tracking-wider">Retirar</p>
-                        <p class="text-[10px] text-emerald-300">Cobrar fondos</p>
-                    </div>
-                </button>
-            </div>
-
-            <!-- Banner Check-in Diario -->
-            <div class="bg-gradient-to-r from-[#F3D078]/10 via-[#0a0a0c]/85 to-[#0a0a0c]/85 border border-[#F3D078]/20 rounded-2xl p-4 flex justify-between items-center shadow-lg">
-                <div>
-                    <h3 class="font-bold text-xs text-[#F3D078] tracking-wider uppercase">🎁 Bono Diario de Vuelo</h3>
-                    <p class="text-xs text-slate-300 mt-0.5">Reclama $250 ARS cada 24 horas</p>
-                </div>
-                <button onclick="reclamarBonoDiario()" id="btn-checkin" class="gold-gradient text-slate-950 font-bold px-4 py-2 rounded-xl text-xs transition shadow shrink-0">Reclamar $250</button>
-            </div>
-
-            <!-- Catálogo de 6 Destinos Internacionales -->
-            <div class="space-y-3.5">
-                <!-- Economy Class -->
-                <div class="aero-glass rounded-2xl p-4 flex space-x-4 items-center">
-                    <img src="vip1.png" alt="Río & Búzios" class="w-24 h-20 object-cover rounded-xl border border-white/5" onerror="this.src='vip1.PNG'">
-                    <div class="flex-1">
-                        <div class="flex justify-between items-center">
-                            <span class="text-[9px] font-extrabold uppercase tracking-wider bg-[#F3D078]/10 text-[#F3D078] px-2.5 py-0.5 rounded-full border border-[#F3D078]/25">Economy Class</span>
-                            <span class="text-[10px] text-slate-400">3 Días</span>
-                        </div>
-                        <h3 class="font-bold text-sm text-white mt-1.5">Río de Janeiro & Búzios 🇧🇷</h3>
-                        <p class="text-xs text-emerald-400 font-semibold mt-0.5">Diario: ARS 500</p>
-                        <div class="mt-2.5 flex justify-between items-center">
-                            <span class="text-sm font-bold text-[#F3D078] font-mono">ARS 3,000</span>
-                            <button data-plan="Economy Class - Río & Búzios" onclick="comprarProducto('Economy Class - Río & Búzios', 3000, 500, 3)" class="btn-invest gold-gradient text-slate-950 font-bold px-4 py-1.5 rounded-xl text-xs transition">Viajar</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Premium Class -->
-                <div class="aero-glass rounded-2xl p-4 flex space-x-4 items-center">
-                    <img src="vip2.png" alt="Cancún & Riviera Maya" class="w-24 h-20 object-cover rounded-xl border border-white/5" onerror="this.src='vip2.PNG'">
-                    <div class="flex-1">
-                        <div class="flex justify-between items-center">
-                            <span class="text-[9px] font-extrabold uppercase tracking-wider bg-[#F3D078]/10 text-[#F3D078] px-2.5 py-0.5 rounded-full border border-[#F3D078]/25">Premium Class</span>
-                            <span class="text-[10px] text-slate-400">5 Días</span>
-                        </div>
-                        <h3 class="font-bold text-sm text-white mt-1.5">Cancún & Riviera Maya 🇲🇽</h3>
-                        <p class="text-xs text-emerald-400 font-semibold mt-0.5">Diario: ARS 1,100</p>
-                        <div class="mt-2.5 flex justify-between items-center">
-                            <span class="text-sm font-bold text-[#F3D078] font-mono">ARS 7,500</span>
-                            <button data-plan="Premium Class - Cancún & Riviera Maya" onclick="comprarProducto('Premium Class - Cancún & Riviera Maya', 7500, 1100, 5)" class="btn-invest gold-gradient text-slate-950 font-bold px-4 py-1.5 rounded-xl text-xs transition">Viajar</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Business Class -->
-                <div class="aero-glass rounded-2xl p-4 flex space-x-4 items-center">
-                    <img src="vip3.png" alt="Madrid & Barcelona" class="w-24 h-20 object-cover rounded-xl border border-white/5" onerror="this.src='vip3.PNG'">
-                    <div class="flex-1">
-                        <div class="flex justify-between items-center">
-                            <span class="text-[9px] font-extrabold uppercase tracking-wider bg-[#F3D078]/10 text-[#F3D078] px-2.5 py-0.5 rounded-full border border-[#F3D078]/25">Business Class</span>
-                            <span class="text-[10px] text-slate-400">10 Días</span>
-                        </div>
-                        <h3 class="font-bold text-sm text-white mt-1.5">Madrid & Barcelona 🇪🇸</h3>
-                        <p class="text-xs text-emerald-400 font-semibold mt-0.5">Diario: ARS 1,350</p>
-                        <div class="mt-2.5 flex justify-between items-center">
-                            <span class="text-sm font-bold text-[#F3D078] font-mono">ARS 20,000</span>
-                            <button data-plan="Business Class - Madrid & Barcelona" onclick="comprarProducto('Business Class - Madrid & Barcelona', 20000, 1350, 10)" class="btn-invest gold-gradient text-slate-950 font-bold px-4 py-1.5 rounded-xl text-xs transition">Viajar</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- First Class -->
-                <div class="aero-glass rounded-2xl p-4 flex space-x-4 items-center">
-                    <img src="vip4.png" alt="París & Torre Eiffel" class="w-24 h-20 object-cover rounded-xl border border-white/5" onerror="this.src='vip4.PNG'">
-                    <div class="flex-1">
-                        <div class="flex justify-between items-center">
-                            <span class="text-[9px] font-extrabold uppercase tracking-wider bg-[#F3D078]/10 text-[#F3D078] px-2.5 py-0.5 rounded-full border border-[#F3D078]/25">First Class</span>
-                            <span class="text-[10px] text-slate-400">15 Días</span>
-                        </div>
-                        <h3 class="font-bold text-sm text-white mt-1.5">París & Torre Eiffel 🇫🇷</h3>
-                        <p class="text-xs text-emerald-400 font-semibold mt-0.5">Diario: ARS 1,500</p>
-                        <div class="mt-2.5 flex justify-between items-center">
-                            <span class="text-sm font-bold text-[#F3D078] font-mono">ARS 30,000</span>
-                            <button data-plan="First Class - París & Torre Eiffel" onclick="comprarProducto('First Class - París & Torre Eiffel', 30000, 1500, 15)" class="btn-invest gold-gradient text-slate-950 font-bold px-4 py-1.5 rounded-xl text-xs transition">Viajar</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Royal Suite -->
-                <div class="aero-glass rounded-2xl p-4 flex space-x-4 items-center">
-                    <img src="vip5.png" alt="Roma & Costa Amalfitana" class="w-24 h-20 object-cover rounded-xl border border-white/5" onerror="this.src='vip5.PNG'">
-                    <div class="flex-1">
-                        <div class="flex justify-between items-center">
-                            <span class="text-[9px] font-extrabold uppercase tracking-wider bg-[#F3D078]/10 text-[#F3D078] px-2.5 py-0.5 rounded-full border border-[#F3D078]/25">Royal Suite</span>
-                            <span class="text-[10px] text-slate-400">25 Días</span>
-                        </div>
-                        <h3 class="font-bold text-sm text-white mt-1.5">Roma & Costa Amalfitana 🇮🇹</h3>
-                        <p class="text-xs text-emerald-400 font-semibold mt-0.5">Diario: ARS 2,000</p>
-                        <div class="mt-2.5 flex justify-between items-center">
-                            <span class="text-sm font-bold text-[#F3D078] font-mono">ARS 50,000</span>
-                            <button data-plan="Royal Suite - Roma & Amalfi" onclick="comprarProducto('Royal Suite - Roma & Amalfi', 50000, 2000, 25)" class="btn-invest gold-gradient text-slate-950 font-bold px-4 py-1.5 rounded-xl text-xs transition">Viajar</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- World Elite -->
-                <div class="aero-glass rounded-2xl p-4 flex space-x-4 items-center border border-[#F3D078]/30">
-                    <img src="vip6.png" alt="Dubái & Maldivas" class="w-24 h-20 object-cover rounded-xl border border-white/5" onerror="this.src='vip6.PNG'">
-                    <div class="flex-1">
-                        <div class="flex justify-between items-center">
-                            <span class="text-[9px] font-extrabold uppercase tracking-wider bg-[#F3D078]/20 text-[#F3D078] px-2.5 py-0.5 rounded-full border border-[#F3D078]/40">World Elite</span>
-                            <span class="text-[10px] text-slate-400">50 Días</span>
-                        </div>
-                        <h3 class="font-bold text-sm text-white mt-1.5">Dubái & Islas Maldivas 🇦🇪</h3>
-                        <p class="text-xs text-emerald-400 font-semibold mt-0.5">Diario: ARS 2,500</p>
-                        <div class="mt-2.5 flex justify-between items-center">
-                            <span class="text-sm font-bold text-[#F3D078] font-mono">ARS 100,000</span>
-                            <button data-plan="World Elite - Dubái & Maldivas" onclick="comprarProducto('World Elite - Dubái & Maldivas', 100000, 2500, 50)" class="btn-invest gold-gradient text-slate-950 font-bold px-4 py-1.5 rounded-xl text-xs transition">Viajar</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </main>
-
-        <!-- PESTAÑA 2: MI PASAPORTE (HISTORIAL DE VIAJES) -->
-        <main id="view-productos" class="hidden p-4 space-y-4 max-w-lg mx-auto w-full flex-1">
-            <div class="flex justify-between items-center">
-                <h3 class="font-bold text-sm text-[#F3D078] uppercase tracking-wider">🗺️ Mi Itinerario de Viajes</h3>
-                <span class="text-[9px] bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">Sincronizado</span>
-            </div>
-            <div id="my-products-list" class="space-y-3">
-                <div class="aero-glass rounded-2xl p-5 text-center">
-                    <p class="text-sm text-slate-400">Aún no tienes itinerarios activos de viaje.</p>
-                </div>
-            </div>
-        </main>
-
-        <!-- PESTAÑA 3: MI TRIPULACIÓN + SOPORTE -->
-        <main id="view-tripulacion" class="hidden p-4 space-y-4 max-w-lg mx-auto w-full flex-1">
-            <div class="aero-glass rounded-2xl p-4 space-y-3">
-                <h3 class="font-bold text-xs text-[#F3D078] uppercase tracking-wider">🔗 Enlace de Tripulación</h3>
-                <p class="text-xs text-slate-400">Comparte tu enlace con otros viajeros para sumar a tu equipo y obtener beneficios directos:</p>
-                <div class="bg-[#0c0c0e] border border-white/5 p-3 rounded-xl flex justify-between items-center">
-                    <span id="my-referral-code" class="text-xs font-mono font-bold text-[#F3D078]">Cargando...</span>
-                    <button onclick="compartirWhatsApp()" class="bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-bold px-3.5 py-1.5 rounded-xl transition">
-                        💬 Invitar
-                    </button>
-                </div>
-            </div>
-
-            <!-- Bono Fijo de $2.000 ARS -->
-            <div class="aero-glass rounded-2xl p-4 space-y-2.5">
-                <div class="flex justify-between items-center flex-wrap gap-2">
-                    <span class="font-bold text-xs text-white uppercase tracking-wider">Bono Directo de Invitación</span>
-                    <span class="text-[10px] gold-gradient text-slate-950 px-2.5 py-0.5 rounded-full font-extrabold uppercase tracking-wider">ARS $2.000 FIJO</span>
-                </div>
-                <p class="text-xs text-slate-300 leading-relaxed">
-                    Recibe <strong class="text-white">$2.000 ARS</strong> de saldo inmediato en tu cuenta por cada invitado directo, en el instante en que quede <strong class="text-[#F3D078]">validado</strong> (es decir, cuando realice y se le apruebe su primer depósito de saldo en Voyage).
-                </p>
-                <div class="grid grid-cols-2 gap-3 pt-2 border-t border-white/5 text-center">
-                    <div class="bg-[#0c0c0e] p-2.5 rounded-xl border border-white/5">
-                        <p class="text-[10px] text-slate-400 uppercase tracking-widest">Registrados</p>
-                        <p id="count-total-refs" class="text-base font-bold font-mono text-white">0</p>
-                    </div>
-                    <div class="bg-[#0c0c0e] p-2.5 rounded-xl border border-white/5">
-                        <p class="text-[10px] text-slate-400 uppercase tracking-widest">Validados</p>
-                        <p id="count-active-refs" class="text-base font-bold font-mono text-emerald-400">0</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Centro de Soporte -->
-            <div class="aero-glass rounded-2xl p-4 space-y-3">
-                <div>
-                    <h3 class="font-bold text-xs text-[#F3D078] uppercase tracking-wider">🎧 Canales y Soporte</h3>
-                    <p class="text-[10px] text-slate-400 mt-0.5">Atención 24/7 y comunidad global Voyage:</p>
-                </div>
-
-                <!-- Soporte Único Oficial en Telegram -->
-                <a href="https://t.me/voyagead" target="_blank" rel="noopener noreferrer" class="w-full bg-[#0c0c0e] hover:bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-3.5 flex items-center justify-between transition">
-                    <div class="flex items-center space-x-3">
-                        <span class="w-9 h-9 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-base shrink-0">💬</span>
-                        <div>
-                            <p class="text-xs font-bold text-white leading-tight">Soporte Oficial Voyage</p>
-                            <p class="text-[10px] text-emerald-400">Atención directa y comprobantes</p>
-                        </div>
-                    </div>
-                    <span class="text-xs font-bold text-emerald-400">Contactar →</span>
-                </a>
-
-                <!-- Canal y Comunidad en Telegram -->
-                <div class="grid grid-cols-2 gap-2.5">
-                    <a href="https://t.me/+wtQmzVqcEbI0ZmJh" target="_blank" rel="noopener noreferrer" class="bg-[#0c0c0e] hover:bg-sky-500/10 border border-sky-400/15 rounded-xl p-3 flex items-center space-x-2.5 transition">
-                        <span class="w-8 h-8 rounded-full bg-sky-500/20 text-sky-300 flex items-center justify-center text-sm shrink-0">📢</span>
-                        <div>
-                            <p class="text-xs font-bold text-white leading-tight">Canal</p>
-                            <p class="text-[10px] text-sky-300">Telegram</p>
-                        </div>
-                    </a>
-
-                    <a href="https://t.me/+_WGS49CtnDE2NDlh" target="_blank" rel="noopener noreferrer" class="bg-[#0c0c0e] hover:bg-[#F3D078]/5 border border-[#F3D078]/15 rounded-xl p-3 flex items-center space-x-2.5 transition">
-                        <span class="w-8 h-8 rounded-full bg-[#F3D078]/15 text-[#F3D078] flex items-center justify-center text-sm shrink-0">👥</span>
-                        <div>
-                            <p class="text-xs font-bold text-white leading-tight">Comunidad</p>
-                            <p class="text-[10px] text-[#F3D078]">Grupo TG</p>
-                        </div>
-                    </a>
-                </div>
-            </div>
-
-            <div class="aero-glass rounded-2xl p-4 space-y-3">
-                <h3 class="font-bold text-xs text-[#F3D078] uppercase tracking-wider">📋 Tripulación Registrada</h3>
-                <div id="referrals-list" class="space-y-2 max-h-60 overflow-y-auto pr-1">
-                    <p class="text-xs text-slate-400 text-center py-2">Cargando...</p>
-                </div>
-            </div>
-        </main>
-        <!-- PESTAÑA 4: MI PASAPORTE / PERFIL VIP -->
-        <main id="view-perfil" class="hidden p-4 space-y-4 max-w-lg mx-auto w-full flex-1">
-            
-            <!-- TARJETA DE MEMBRESÍA VIP ESTILO PASAPORTE INTERNACIONAL -->
-            <div id="passport-card-element" class="relative overflow-hidden rounded-3xl p-5 transition-all duration-700 passport-black">
-                <div class="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#F3D078]/5 blur-2xl"></div>
-                
-                <div class="flex items-start justify-between">
-                    <div>
-                        <span id="passport-header-badge" class="inline-flex items-center space-x-1.5 rounded-full border border-slate-700 bg-slate-800/40 px-2.5 py-0.5 text-[9px] font-extrabold tracking-[0.2em] text-slate-300 uppercase">
-                            <span>✦</span>
-                            <span id="passport-badge-text">VOYAGE PASSPORT</span>
-                        </span>
-                        <h4 id="profile-phone" class="mt-3 text-lg font-extrabold tracking-wider text-white font-mono">+54...</h4>
-                        <p id="profile-role-sub" class="text-[10px] text-slate-400 mt-0.5">Viajero / Socio en Espera</p>
-                    </div>
-                    <div class="text-right flex flex-col items-end">
-                        <span id="visa-status-badge" class="inline-block rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 text-[9px] font-bold text-amber-300 uppercase tracking-widest animate-pulse">
-                            ● VISA PENDIENTE
-                        </span>
-                        <p class="mt-3 text-[9px] text-slate-400 uppercase tracking-widest">Pasaporte N°</p>
-                        <p id="profile-member-code" class="text-xs font-mono font-bold text-[#F3D078]">V------</p>
-                    </div>
-                </div>
-
-                <!-- Línea punteada -->
-                <div class="my-4 border-t border-dashed border-[#F3D078]/20"></div>
-
-                <div class="flex items-center justify-between text-[11px]">
-                    <div>
-                        <span class="text-slate-400 block text-[9px] uppercase tracking-wider">Cuenta ARS (Alias)</span>
-                        <span id="card-bank-preview" class="font-bold text-white">Sin configurar</span>
-                    </div>
-                    <div class="text-right">
-                        <span class="text-slate-400 block text-[9px] uppercase tracking-wider">Billetera USDT</span>
-                        <span id="card-usdt-preview" class="font-mono font-bold text-[#F3D078]">---</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- FORMULARIO SIMPLIFICADO DE COBRO Y VISA -->
-            <div class="aero-glass rounded-3xl p-5 space-y-4">
-                <div class="flex items-center justify-between border-b border-white/5 pb-3">
-                    <div class="flex items-center space-x-2">
-                        <span class="text-sm">🌎</span>
-                        <h4 class="font-extrabold text-xs tracking-wider text-[#F3D078] uppercase">Visa Internacional Voyage</h4>
-                    </div>
-                    <span class="text-[9px] text-slate-400 uppercase tracking-wider">Datos de Destino</span>
-                </div>
-
-                <div class="space-y-3.5">
-                    <p class="text-[11px] text-slate-300 font-semibold">Opción Principal: Transferencia en Pesos (ARS)</p>
-                    
-                    <!-- Titular de la cuenta -->
-                    <div>
-                        <label class="block text-[11px] font-semibold text-slate-400 mb-1">Nombre Completo del Titular</label>
-                        <input type="text" id="user-holder" placeholder="Ej: Juan Pérez" class="w-full aero-input rounded-xl px-3.5 py-2.5 text-xs">
-                    </div>
-
-                    <!-- Alias de Cuenta -->
-                    <div>
-                        <label class="block text-[11px] font-semibold text-slate-400 mb-1">Alias Bancario o Billetera</label>
-                        <input type="text" id="user-alias" placeholder="Ej: juan.perez.mp" class="w-full aero-input rounded-xl px-3.5 py-2.5 text-xs font-mono">
-                    </div>
-
-                    <!-- CBU / CVU -->
-                    <div>
-                        <label class="block text-[11px] font-semibold text-slate-400 mb-1">CBU o CVU (22 dígitos)</label>
-                        <input type="text" id="user-cbu" maxlength="22" placeholder="0000000000000000000000" class="w-full aero-input rounded-xl px-3.5 py-2.5 text-xs font-mono tracking-wider">
-                    </div>
-
-                    <!-- Billetera USDT (Opcional / Alternativa) -->
-                    <div class="pt-3 border-t border-white/5">
-                        <p class="text-[11px] text-slate-300 font-semibold mb-2">Opción Alternativa: Dólar Cripto (USDT)</p>
-                        <label class="block text-[11px] font-semibold text-slate-400 mb-1">Dirección USDT (Red TRC20)</label>
-                        <input type="text" id="user-usdt-address" placeholder="T..." class="w-full aero-input rounded-xl px-3.5 py-2.5 text-xs font-mono">
-                    </div>
-
-                    <button onclick="guardarDatosBancarios()" class="w-full gold-gradient text-slate-950 font-extrabold py-3 rounded-xl text-xs tracking-wider uppercase transition shadow-[0_6px_18px_rgba(212,175,55,0.2)] mt-2">
-                        Guardar Datos & Aprobar Visa
-                    </button>
-                </div>
-            </div>
-
-            <!-- BITÁCORA DE MOVIMIENTOS -->
-            <div class="aero-glass rounded-3xl p-5 space-y-3">
-                <div class="flex justify-between items-center border-b border-white/5 pb-2.5">
-                    <h3 class="font-extrabold text-xs tracking-wider text-[#F3D078] uppercase">📑 Bitácora de Operaciones</h3>
-                    <span class="text-[9px] text-slate-400">Historial en vivo</span>
-                </div>
-                <div id="history-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
-            </div>
-
-            <!-- CERRAR SESIÓN -->
-            <div class="pt-1 pb-2">
-                <button onclick="cerrarSesion()" class="w-full bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 font-bold py-3 rounded-2xl text-xs border border-rose-500/15 transition flex items-center justify-center space-x-2">
-                    <span>🚪 Desconectar Sesión</span>
-                </button>
-            </div>
-        </main>
-
-        <!-- BARRA NAVEGACIÓN INFERIOR -->
-        <nav class="fixed bottom-0 left-0 right-0 bg-[#060608]/95 backdrop-blur-xl border-t border-white/5 flex justify-around py-2.5 z-20">
-            <button onclick="navTo('inicio')" id="nav-btn-inicio" class="text-[#F3D078] font-semibold text-xs flex flex-col items-center space-y-1">
-                <span class="text-base">🧭</span>
-                <span>Destinos</span>
-            </button>
-            <button onclick="navTo('productos')" id="nav-btn-productos" class="text-slate-400 text-xs flex flex-col items-center space-y-1">
-                <span class="text-base">✈️</span>
-                <span>Pasaporte</span>
-            </button>
-            <button onclick="navTo('tripulacion')" id="nav-btn-tripulacion" class="text-slate-400 text-xs flex flex-col items-center space-y-1">
-                <span class="text-base">👥</span>
-                <span>Tripulación</span>
-            </button>
-            <button onclick="navTo('perfil')" id="nav-btn-perfil" class="text-slate-400 text-xs flex flex-col items-center space-y-1">
-                <span class="text-base">👤</span>
-                <span>Mi Visa</span>
-            </button>
-        </nav>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- CUADROS MODALES PERSONALIZADOS (DEPÓSITO, RETIRO Y CARTELES)  -->
-    <!-- ===================================================================== -->
-
-    <!-- 1. MODAL DE DEPÓSITO DUAL (PRIORIDAD ARS + OPCIÓN USDT A $1.700) -->
-    <div id="modal-deposito" class="fixed inset-0 z-[9000] hidden items-center justify-center bg-black/80 backdrop-blur-sm px-4">
-        <div class="w-full max-w-sm rounded-3xl border border-[#F3D078]/30 bg-[#0a0a0c] p-5 shadow-[0_0_40px_rgba(243,208,120,0.15)] animate-modal space-y-4">
-            <div class="flex justify-between items-center border-b border-white/5 pb-3">
-                <div class="flex items-center space-x-2">
-                    <span class="text-base">💳</span>
-                    <h3 class="text-sm font-extrabold tracking-wider text-[#F3D078] uppercase">Cargar Saldo Voyage</h3>
-                </div>
-                <button onclick="cerrarModal('modal-deposito')" class="text-slate-400 hover:text-white text-lg font-bold px-2">&times;</button>
-            </div>
-
-            <!-- Selectores de Método -->
-            <div class="grid grid-cols-2 gap-2 p-1 bg-[#050506] border border-white/5 rounded-xl">
-                <button onclick="cambiarMetodoDeposito('ARS')" id="dep-tab-ars" class="gold-gradient text-slate-950 font-bold py-1.5 rounded-lg text-xs transition">Pesos (ARS)</button>
-                <button onclick="cambiarMetodoDeposito('USDT')" id="dep-tab-usdt" class="text-slate-400 hover:text-white font-bold py-1.5 rounded-lg text-xs transition">Dólar (USDT)</button>
-            </div>
-
-            <!-- Sección Pesos (ARS) -->
-            <div id="deposit-sec-ars" class="space-y-2.5">
-                <p class="text-xs text-slate-300">1. Transfiere al CBU oficial de <strong class="text-[#F3D078]">VOYAGE</strong>:</p>
-                <div class="bg-[#050506] border border-[#F3D078]/25 p-3 rounded-xl flex justify-between items-center">
-                    <span id="cbu-text" class="text-xs font-mono font-bold text-white select-all">4530000800013866529417</span>
-                    <button onclick="copiarCbu()" class="gold-gradient text-slate-950 text-[11px] font-extrabold px-3 py-1.5 rounded-lg transition shrink-0 ml-2">Copiar</button>
-                </div>
-            </div>
-
-            <!-- Sección USDT -->
-            <div id="deposit-sec-usdt" class="hidden space-y-2.5">
-                <p class="text-xs text-slate-300">1. Envía USDT (Red <strong class="text-emerald-400">TRC20</strong>) a esta billetera:</p>
-                <div class="bg-[#050506] border border-[#F3D078]/25 p-3 rounded-xl flex justify-between items-center">
-                    <span id="usdt-addr-text" class="text-[10px] font-mono font-bold text-white break-all select-all">TEvGPxqED9D5UKk19gEzcW1u12ADWM8Nq9</span>
-                    <button onclick="copiarUsdt()" class="gold-gradient text-slate-950 text-[11px] font-extrabold px-3 py-1.5 rounded-lg transition shrink-0 ml-2">Copiar</button>
-                </div>
-                <div class="bg-emerald-500/10 border border-emerald-500/20 p-2.5 rounded-xl text-[10px] text-emerald-300 flex justify-between items-center">
-                    <span>Cotización Oficial Voyage:</span>
-                    <span class="font-bold">1 USDT = $1.700 ARS</span>
-                </div>
-            </div>
-
-            <div class="space-y-2">
-                <p id="deposit-label-amount" class="text-xs text-slate-300">2. Monto a cargar en pesos (Mínimo $3.000 ARS):</p>
-                <div class="relative">
-                    <span id="currency-symbol" class="absolute left-3.5 top-2.5 text-xs text-[#F3D078] font-bold">$</span>
-                    <input type="number" id="deposit-amount" oninput="calcularConversionDeposito()" placeholder="Ej: 3000" class="w-full aero-input rounded-xl pl-8 pr-3 py-2.5 text-xs font-mono">
-                </div>
-                <p id="deposit-usdt-preview" class="hidden text-[11px] text-emerald-300 font-semibold text-right">Se acreditarán: $0 ARS</p>
-            </div>
-
-            <div class="flex space-x-2.5 pt-1">
-                <button onclick="cerrarModal('modal-deposito')" class="w-1/3 bg-[#0c0c0e] hover:bg-slate-900 text-slate-300 font-bold py-2.5 rounded-xl text-[11px] transition">Cancelar</button>
-                <button onclick="notificarDepositoTelegram()" class="w-2/3 gold-gradient text-slate-950 font-extrabold py-2.5 rounded-xl text-[11px] transition shadow">📲 Enviar Comprobante</button>
-            </div>
+        <!-- Operational Schedule Info -->
+        <div class="schedule-box">
+          🕒 <strong>Horario Operativo y de Retiros:</strong> Lunes a Sábado de <strong>09:00 a 21:00 hs</strong> (Hora Argentina).<br />
+          📥 <strong>Depósitos Abiertos 24/7:</strong> Podés transferir en cualquier momento y reportarlo en <em>Notificar Depósito</em> con tu comprobante y número registrado.
         </div>
-    </div>
 
-    <!-- 2. MODAL DE RETIRO DUAL (PRIORIDAD ARS + OPCIÓN USDT A $1.700) -->
-    <div id="modal-retiro" class="fixed inset-0 z-[9000] hidden items-center justify-center bg-black/80 backdrop-blur-sm px-4">
-        <div class="w-full max-w-sm rounded-3xl border border-emerald-400/30 bg-[#0a0a0c] p-5 shadow-[0_0_40px_rgba(16,185,129,0.1)] animate-modal space-y-4">
-            <div class="flex justify-between items-center border-b border-white/5 pb-3">
-                <div class="flex items-center space-x-2">
-                    <span class="text-base">💸</span>
-                    <h3 class="text-sm font-extrabold tracking-wider text-emerald-300 uppercase">Solicitar Retiro</h3>
-                </div>
-                <button onclick="cerrarModal('modal-retiro')" class="text-slate-400 hover:text-white text-lg font-bold px-2">&times;</button>
+        <!-- Daily Check-in Bonus -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <div style="font-weight:700; font-size:0.95rem; color:var(--gold-light);">🎁 Bono Diario de Vuelo</div>
+              <div style="font-size:0.78rem; color:var(--text-muted); margin-top:3px;">Reclamá <strong>+$250 ARS</strong> cada 24 hs por iniciar sesión.</div>
             </div>
-
-            <!-- Selectores de Método de Retiro -->
-            <div class="grid grid-cols-2 gap-2 p-1 bg-[#050506] border border-white/5 rounded-xl">
-                <button onclick="cambiarMetodoRetiro('ARS')" id="ret-tab-ars" class="bg-emerald-400 text-slate-950 font-bold py-1.5 rounded-lg text-xs transition">Cobrar en ARS</button>
-                <button onclick="cambiarMetodoRetiro('USDT')" id="ret-tab-usdt" class="text-slate-400 hover:text-white font-bold py-1.5 rounded-lg text-xs transition">Cobrar en USDT</button>
-            </div>
-
-            <div class="bg-[#050506] border border-white/5 rounded-xl p-3 flex justify-between items-center text-xs">
-                <span class="text-slate-400">Saldo Disponible:</span>
-                <span class="font-mono font-bold text-[#F3D078]">ARS <span id="modal-withdraw-balance">0</span></span>
-            </div>
-
-            <div class="space-y-1.5">
-                <label class="text-xs text-slate-300 block">Monto en pesos a retirar (Mín. $5.000 — Máx. $10.000.000):</label>
-                <div class="relative">
-                    <span class="absolute left-3.5 top-2.5 text-xs text-emerald-400 font-bold">$</span>
-                    <input type="number" id="withdraw-amount" oninput="calcularDesgloseRetiro()" placeholder="Ej: 10000" class="w-full aero-input rounded-xl pl-7 pr-3 py-2.5 text-sm font-mono">
-                </div>
-            </div>
-
-            <!-- Desglose -->
-            <div class="bg-[#050506] border border-white/5 rounded-xl p-3 space-y-1.5 text-xs">
-                <div class="flex justify-between text-slate-400">
-                    <span>Comisión Operativa (10%):</span>
-                    <span id="withdraw-fee-preview" class="font-mono text-rose-400">-$0 ARS</span>
-                </div>
-                <div id="withdraw-usdt-rate-row" class="hidden flex justify-between text-slate-400">
-                    <span>Cotización USDT:</span>
-                    <span class="font-mono text-emerald-300">1 USDT = $1.700 ARS</span>
-                </div>
-                <div class="flex justify-between font-bold text-emerald-300 border-t border-white/5 pt-1.5">
-                    <span>Monto neto a recibir:</span>
-                    <span id="withdraw-net-preview" class="font-mono">$0 ARS</span>
-                </div>
-            </div>
-
-            <div class="bg-emerald-500/10 border border-emerald-400/25 rounded-xl p-2.5 text-[10px] text-slate-300 leading-relaxed">
-                ✔️ Requisito: Tener tu Visa aprobada y poseer al menos <strong>1 itinerario de viaje activo</strong>.
-            </div>
-
-            <div class="flex space-x-2.5 pt-1">
-                <button onclick="cerrarModal('modal-retiro')" class="w-1/3 bg-[#0c0c0e] hover:bg-slate-900 text-slate-300 font-bold py-2.5 rounded-xl text-[11px] transition">Cancelar</button>
-                <button onclick="procesarSolicitudRetiro()" class="w-2/3 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold py-2.5 rounded-xl text-[11px] transition shadow">Confirmar Retiro</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- 3. MODAL GENERAL DE NOTIFICACIONES -->
-    <div id="aerion-alert-modal" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-black/80 backdrop-blur-sm px-4">
-        <div class="w-full max-w-sm rounded-3xl border border-[#F3D078]/35 bg-[#0a0a0c]/98 p-6 text-center shadow-[0_0_45px_rgba(243,208,120,0.15)] animate-modal">
-            <div id="aerion-alert-icon" class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-[#F3D078]/30 bg-[#F3D078]/10 text-xl">
-                🌎
-            </div>
-            <h3 id="aerion-alert-title" class="text-xs font-extrabold tracking-widest text-[#F3D078] uppercase">
-                VOYAGE PASSPORT
-            </h3>
-            <p id="aerion-alert-msg" class="mt-3 text-xs leading-relaxed text-slate-200"></p>
-            <button onclick="cerrarAerionAlert()" class="mt-6 w-full rounded-full gold-gradient py-3 text-xs font-extrabold tracking-widest text-slate-950 uppercase shadow-lg transition active:scale-95">
-                Entendido
+            <button id="btn-daily-bonus" class="btn btn-gold btn-sm" style="width:auto; white-space:nowrap;" onclick="claimDailyBonus()">
+              Reclamar $250
             </button>
+          </div>
         </div>
+
+        <!-- Active Itineraries -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 style="font-family:'Cinzel',serif; font-size:1rem; color:var(--gold-light);">Mis Itinerarios Activos</h3>
+            <span id="ui-active-count" style="font-size:0.75rem; color:var(--text-muted);">0 activos</span>
+          </div>
+          <div id="ui-active-plans-list">
+            <p style="font-size:0.82rem; color:var(--text-muted); text-align:center; padding:12px 0;">
+              Aún no tenés destinos activos. Explorá la pestaña <strong>Destinos</strong> para comenzar.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. DESTINOS (PLANES) -->
+      <section id="sec-plans" class="view-section">
+        <h2 style="font-family:'Cinzel',serif; font-size:1.2rem; color:var(--gold-light); margin-bottom:6px;">Destinos VOYAGE</h2>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:16px;">
+          Podés tener múltiples destinos distintos activos al mismo tiempo (1 activo por categoría hasta completar su ciclo).
+        </p>
+        <div id="plans-catalog"></div>
+      </section>
+
+      <!-- 3. BILLETERA (DEPÓSITO Y RETIRO) -->
+      <section id="sec-wallet" class="view-section">
+        <div class="auth-tabs" style="margin-bottom:16px;">
+          <div class="auth-tab active" id="wtab-deposit" onclick="switchWalletTab('deposit')">Depositar (24/7)</div>
+          <div class="auth-tab" id="wtab-withdraw" onclick="switchWalletTab('withdraw')">Retirar Fondos</div>
+        </div>
+
+        <!-- Deposit Panel -->
+        <div id="wallet-deposit-panel">
+          <div class="schedule-box">
+            ✅ <strong>Depósitos Abiertos las 24 hs:</strong> Transferí el monto del plan que desees activar y luego notificá tu pago enviando el <strong>comprobante</strong> y el <strong>número de teléfono con el que te registraste</strong>.
+          </div>
+
+          <div class="card card-gold">
+            <h3 style="font-size:0.95rem; color:var(--gold-light); margin-bottom:10px;">1. Transferencia Bancaria (ARS)</h3>
+            <div class="form-label">CBU / CVU Oficial VOYAGE:</div>
+            <div class="copy-box">
+              <span class="copy-text" id="cbu-val">4530000800013866529417</span>
+              <button class="copy-btn" onclick="copyText('4530000800013866529417', 'CBU/CVU')">Copiar</button>
+            </div>
+
+            <h3 style="font-size:0.95rem; color:var(--gold-light); margin:16px 0 10px;">2. Transferencia Cripto (USDT - Red TRC20)</h3>
+            <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:6px;">Cotización fija: <strong>1 USDT = $1.700 ARS</strong></div>
+            <div class="copy-box">
+              <span class="copy-text" id="usdt-val">TEvGPxqED9D5UKk19gEzcW1u12ADWM8Nq9</span>
+              <button class="copy-btn" onclick="copyText('TEvGPxqED9D5UKk19gEzcW1u12ADWM8Nq9', 'Dirección USDT TRC20')">Copiar</button>
+            </div>
+
+            <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border-subtle);">
+              <p style="font-size:0.8rem; color:var(--text-main); margin-bottom:10px;">
+                📲 Una vez realizada la transferencia, enviá tu comprobante y tu número registrado (<strong id="dep-user-phone">-</strong>) al canal oficial de validación:
+              </p>
+              <a id="btn-notify-deposit" href="https://t.me/voyagead" target="_blank" rel="noopener" class="btn btn-gold">
+                📩 Notificar Depósito Ahora
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Withdraw Panel -->
+        <div id="wallet-withdraw-panel" class="hidden">
+          <div class="schedule-box" id="withdraw-schedule-banner">
+            🕒 <strong>Horario de Retiros y Atención:</strong> Lunes a Sábado de <strong>09:00 a 21:00 hs</strong> (Hora Argentina). Fuera de esta franja el servicio operativo permanece cerrado.
+          </div>
+
+          <div class="card card-gold">
+            <div style="display:flex; justify-content:space-between; margin-bottom:14px; font-size:0.82rem;">
+              <span style="color:var(--text-muted);">Saldo disponible:</span>
+              <strong style="color:var(--gold-light);" id="w-avail-balance">$0 ARS</strong>
+            </div>
+
+            <form onsubmit="procesarSolicitudRetiro(event)">
+              <div class="form-group">
+                <label class="form-label">Método de Cobro</label>
+                <select id="withdraw-method" class="form-select" onchange="updateWithdrawPreview()">
+                  <option value="ARS">Transferencia Bancaria / Mercado Pago (ARS)</option>
+                  <option value="USDT">Criptomoneda USDT (Red TRC20)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Monto a Retirar en ARS (Mínimo $5.000 ARS)</label>
+                <input type="number" id="withdraw-amount" class="form-input" placeholder="Ej: 10000" min="5000" max="10000000" oninput="updateWithdrawPreview()" required />
+                <div id="withdraw-conversion-hint" style="font-size:0.75rem; color:var(--gold-light); margin-top:5px;">
+                  Recibirás: $0 ARS
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Cuenta de Destino (Configurada en Mi Visa)</label>
+                <input type="text" id="withdraw-dest-display" class="form-input" readonly placeholder="Configurá tu CBU o Wallet en Mi Visa" />
+              </div>
+
+              <button type="submit" class="btn btn-gold">Solicitar Retiro</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Transaction History -->
+        <div class="card">
+          <h3 style="font-family:'Cinzel',serif; font-size:0.95rem; color:var(--gold-light); margin-bottom:10px;">Historial de Movimientos</h3>
+          <div id="ui-tx-history">
+            <p style="font-size:0.8rem; color:var(--text-muted); text-align:center; padding:10px 0;">Sin movimientos recientes.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. TRIPULACIÓN (REFERIDOS) -->
+      <section id="sec-crew" class="view-section">
+        <div class="card card-gold">
+          <h2 style="font-family:'Cinzel',serif; font-size:1.15rem; color:var(--gold-light); margin-bottom:6px;">Arma tu Tripulación</h2>
+          <p style="font-size:0.82rem; color:var(--text-muted); line-height:1.45; margin-bottom:14px;">
+            Compartí tu código exclusivo y ganá <strong style="color:var(--gold-light);">$2.000 ARS</strong> por cada invitado que active su primer destino en VOYAGE.
+          </p>
+
+          <div class="form-label">Tu Código de Invitación:</div>
+          <div class="copy-box">
+            <span class="copy-text" id="crew-invite-code">VOY-0000</span>
+            <button class="copy-btn" onclick="copyInviteCode()">Copiar Código</button>
+          </div>
+
+          <div class="support-community-grid" style="margin-top:14px;">
+            <a href="https://t.me/voyagead" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+              💬 Soporte
+            </a>
+            <a href="https://chat.whatsapp.com/HVveVaVnb3h5bZ52AaCCXf?s=cl&p=a&iam=2" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm">
+              👥 Grupo WhatsApp
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. MI VISA (PERFIL Y DATOS DE COBRO) -->
+      <section id="sec-visa" class="view-section">
+        <div class="card card-gold">
+          <h2 style="font-family:'Cinzel',serif; font-size:1.15rem; color:var(--gold-light); margin-bottom:4px;">Mi Visa & Datos de Cobro</h2>
+          <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:16px;">
+            Titular: <strong id="visa-user-name" style="color:var(--text-main);">-</strong> | Tel: <strong id="visa-user-phone" style="color:var(--text-main);">-</strong>
+          </p>
+
+          <form onsubmit="saveVisaDetails(event)">
+            <div class="form-group">
+              <label class="form-label">CBU / CVU / Alias para Retiros en ARS</label>
+              <input type="text" id="visa-cbu" class="form-input" placeholder="Ingresá tu CBU, CVU o Alias" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Billetera USDT (Red TRC20) para Retiros Cripto</label>
+              <input type="text" id="visa-usdt" class="form-input" placeholder="Dirección TRC20 (Empieza con T...)" />
+            </div>
+            <button type="submit" class="btn btn-gold">Guardar Datos en Mi Visa</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:0.9rem; color:var(--gold-light); margin-bottom:10px;">Canales Oficiales VOYAGE</h3>
+          <div class="support-community-grid">
+            <a href="https://t.me/voyagead" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+              💬 Soporte
+            </a>
+            <a href="https://chat.whatsapp.com/HVveVaVnb3h5bZ52AaCCXf?s=cl&p=a&iam=2" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm">
+              👥 Grupo WhatsApp
+            </a>
+          </div>
+          <button class="btn btn-outline btn-sm" style="margin-top:12px; border-color:rgba(239,68,68,0.4); color:#f87171;" onclick="logoutUser()">
+            Cerrar Sesión
+          </button>
+        </div>
+      </section>
+
+      <!-- Bottom Navigation -->
+      <nav class="bottom-nav">
+        <div class="nav-item active" data-target="sec-home" onclick="navigateTo('sec-home')">
+          <span class="nav-icon">🛫</span>
+          <span>Inicio</span>
+        </div>
+        <div class="nav-item" data-target="sec-plans" onclick="navigateTo('sec-plans')">
+          <span class="nav-icon">🌍</span>
+          <span>Destinos</span>
+        </div>
+        <div class="nav-item" data-target="sec-wallet" onclick="navigateTo('sec-wallet')">
+          <span class="nav-icon">💳</span>
+          <span>Billetera</span>
+        </div>
+        <div class="nav-item" data-target="sec-crew" onclick="navigateTo('sec-crew')">
+          <span class="nav-icon">👥</span>
+          <span>Tripulación</span>
+        </div>
+        <div class="nav-item" data-target="sec-visa" onclick="navigateTo('sec-visa')">
+          <span class="nav-icon">🛂</span>
+          <span>Mi Visa</span>
+        </div>
+      </nav>
     </div>
-
-    <script>
-        const firebaseConfig = {
-            apiKey: "AIzaSyBdmXanaJt_k2YR4w_yyRqCi3Sdd7MgZNg",
-            authDomain: "aerion-f0ce9.firebaseapp.com",
-            projectId: "aerion-f0ce9",
-            storageBucket: "aerion-f0ce9.firebasestorage.app",
-            messagingSenderId: "196884612018",
-            appId: "1:196884612018:web:c69445936d221d5dad1aab",
-            measurementId: "G-YD0Q5GY115"
-        };
-
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.firestore();
-
-        const DIA_MS = 24 * 60 * 60 * 1000;
-        const COTIZACION_USDT = 1700;
-        let mode = 'register';
-        let currentUserPhone = null;
-        let currentUserData = null;
-        let sincronizandoTabla = false;
-        let depositoMetodoActual = 'ARS';
-        let retiroMetodoActual = 'ARS';
-
-        function mostrarCartel(mensaje, titulo = "VOYAGE PASSPORT", icono = "🌎") {
-            const modal = document.getElementById('aerion-alert-modal');
-            document.getElementById('aerion-alert-title').innerText = titulo;
-            document.getElementById('aerion-alert-msg').innerText = mensaje;
-            document.getElementById('aerion-alert-icon').innerText = icono;
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function cerrarAerionAlert() {
-            const modal = document.getElementById('aerion-alert-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        window.alert = function(msg) {
-            mostrarCartel(msg);
-        };
-
-        function abrirModalDeposito() {
-            cambiarMetodoDeposito('ARS');
-            document.getElementById('deposit-amount').value = "";
-            document.getElementById('deposit-usdt-preview').innerText = "Se acreditarán: $0 ARS";
-            const modal = document.getElementById('modal-deposito');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function cambiarMetodoDeposito(metodo) {
-            depositoMetodoActual = metodo;
-            const tabArs = document.getElementById('dep-tab-ars');
-            const tabUsdt = document.getElementById('dep-tab-usdt');
-            const secArs = document.getElementById('deposit-sec-ars');
-            const secUsdt = document.getElementById('deposit-sec-usdt');
-            const currencySymbol = document.getElementById('currency-symbol');
-            const depositInput = document.getElementById('deposit-amount');
-            const labelAmount = document.getElementById('deposit-label-amount');
-            const usdtPreview = document.getElementById('deposit-usdt-preview');
-
-            depositInput.value = "";
-
-            if (metodo === 'ARS') {
-                tabArs.className = "gold-gradient text-slate-950 font-bold py-1.5 rounded-lg text-xs transition";
-                tabUsdt.className = "text-slate-400 hover:text-white font-bold py-1.5 rounded-lg text-xs transition";
-                secArs.classList.remove('hidden');
-                secUsdt.classList.add('hidden');
-                currencySymbol.innerText = "$";
-                depositInput.placeholder = "Ej: 3000";
-                labelAmount.innerText = "2. Monto a cargar en pesos (Mínimo $3.000 ARS):";
-                usdtPreview.classList.add('hidden');
-            } else {
-                tabUsdt.className = "gold-gradient text-slate-950 font-bold py-1.5 rounded-lg text-xs transition";
-                tabArs.className = "text-slate-400 hover:text-white font-bold py-1.5 rounded-lg text-xs transition";
-                secUsdt.classList.remove('hidden');
-                secArs.classList.add('hidden');
-                currencySymbol.innerText = "USDT";
-                currencySymbol.className = "absolute left-3 top-2.5 text-[10px] text-emerald-400 font-bold";
-                depositInput.className = "w-full aero-input rounded-xl pl-12 pr-3 py-2.5 text-xs font-mono";
-                depositInput.placeholder = "Ej: 5";
-                labelAmount.innerText = "2. Cantidad de USDT a transferir (Mínimo 2 USDT):";
-                usdtPreview.classList.remove('hidden');
-                usdtPreview.innerText = "Se acreditarán: $0 ARS";
-            }
-            if (metodo === 'ARS') {
-                currencySymbol.className = "absolute left-3.5 top-2.5 text-xs text-[#F3D078] font-bold";
-                depositInput.className = "w-full aero-input rounded-xl pl-8 pr-3 py-2.5 text-xs font-mono";
-            }
-        }
-
-        function calcularConversionDeposito() {
-            if (depositoMetodoActual !== 'USDT') return;
-            const usdt = parseFloat(document.getElementById('deposit-amount').value) || 0;
-            const equivalenteArs = Math.round(usdt * COTIZACION_USDT);
-            document.getElementById('deposit-usdt-preview').innerText = `Se acreditarán: $${equivalenteArs.toLocaleString()} ARS`;
-        }
-
-        function abrirModalRetiro() {
-            cambiarMetodoRetiro('ARS');
-            const bal = currentUserData && currentUserData.balance ? currentUserData.balance.toLocaleString() : "0";
-            document.getElementById('modal-withdraw-balance').innerText = bal;
-            document.getElementById('withdraw-amount').value = "";
-            calcularDesgloseRetiro();
-            const modal = document.getElementById('modal-retiro');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function cambiarMetodoRetiro(metodo) {
-            retiroMetodoActual = metodo;
-            const tabArs = document.getElementById('ret-tab-ars');
-            const tabUsdt = document.getElementById('ret-tab-usdt');
-            const rateRow = document.getElementById('withdraw-usdt-rate-row');
-
-            if (metodo === 'ARS') {
-                tabArs.className = "bg-emerald-400 text-slate-950 font-bold py-1.5 rounded-lg text-xs transition";
-                tabUsdt.className = "text-slate-400 hover:text-white font-bold py-1.5 rounded-lg text-xs transition";
-                rateRow.classList.add('hidden');
-            } else {
-                tabUsdt.className = "bg-emerald-400 text-slate-950 font-bold py-1.5 rounded-lg text-xs transition";
-                tabArs.className = "text-slate-400 hover:text-white font-bold py-1.5 rounded-lg text-xs transition";
-                rateRow.classList.remove('hidden');
-            }
-            calcularDesgloseRetiro();
-        }
-
-        function calcularDesgloseRetiro() {
-            const monto = parseFloat(document.getElementById('withdraw-amount').value) || 0;
-            const comision = Math.round(monto * 0.10);
-            const netoArs = Math.max(0, monto - comision);
-            document.getElementById('withdraw-fee-preview').innerText = `-$${comision.toLocaleString()} ARS`;
-
-            if (retiroMetodoActual === 'ARS') {
-                document.getElementById('withdraw-net-preview').innerText = `$${netoArs.toLocaleString()} ARS`;
-            } else {
-                const netoUsdt = (netoArs / COTIZACION_USDT).toFixed(2);
-                document.getElementById('withdraw-net-preview').innerText = `${netoUsdt} USDT`;
-            }
-        }
-
-        function cerrarModal(id) {
-            const modal = document.getElementById(id);
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function togglePasswordVisibility(inputId) {
-            const input = document.getElementById(inputId);
-            input.type = input.type === 'password' ? 'text' : 'password';
-        }
-
-        function switchTab(selectedMode) {
-            mode = selectedMode;
-            const authTitle = document.getElementById('auth-title');
-            const registerFields = document.getElementById('register-fields');
-            const submitBtn = document.getElementById('submit-btn');
-            const switchPrompt = document.getElementById('auth-switch-prompt');
-
-            if (mode === 'login') {
-                authTitle.innerText = "INICIAR SESIÓN";
-                registerFields.classList.add('hidden');
-                submitBtn.innerText = "Iniciar sesión";
-                switchPrompt.innerHTML = `¿Aún no tienes una cuenta? <button type="button" onclick="switchTab('register')" class="text-[#F3D078] font-bold hover:underline ml-1">Crear cuenta ahora</button>`;
-            } else {
-                authTitle.innerText = "CREAR CUENTA";
-                registerFields.classList.remove('hidden');
-                submitBtn.innerText = "Crear cuenta";
-                switchPrompt.innerHTML = `¿Ya tienes una cuenta? <button type="button" onclick="switchTab('login')" class="text-[#F3D078] font-bold hover:underline ml-1">Inicia sesión ahora</button>`;
-            }
-        }
-
-        function buscarPlanActivoPorNombre(nombrePlan) {
-            if (!currentUserData || !currentUserData.investments || currentUserData.investments.length === 0) {
-                return null;
-            }
-            return currentUserData.investments.find(inv => {
-                const dias = inv.days_left !== undefined ? inv.days_left : 30;
-                return inv.nombre === nombrePlan && dias > 0 && inv.status !== 'completed';
-            }) || null;
-        }
-
-        async function generarCodigoUnico() {
-            let codigoGenerado = "";
-            let existe = true;
-            while (existe) {
-                const numeroAleatorio = Math.floor(100000 + Math.random() * 900000);
-                codigoGenerado = "V" + numeroAleatorio;
-                const check = await db.collection('users').where('referral_code', '==', codigoGenerado).limit(1).get();
-                existe = !check.empty;
-            }
-            return codigoGenerado;
-        }
-
-        async function handleAuth(event) {
-            event.preventDefault();
-            const rawPhone = document.getElementById('phone').value.replace(/\D/g, '');
-            if (rawPhone.length < 8) {
-                mostrarCartel("Ingresá un número de teléfono móvil válido.", "DATOS INCOMPLETOS", "⚠️");
-                return;
-            }
-            const phone = '+549' + rawPhone;
-            const password = document.getElementById('password').value.trim();
-            const confirmPassword = document.getElementById('confirm-password').value.trim();
-            const inviteCode = document.getElementById('invite-code').value.trim().toUpperCase();
-
-            const userRef = db.collection('users').doc(phone);
-            const doc = await userRef.get();
-
-            if (mode === 'register') {
-                if (password !== confirmPassword) {
-                    mostrarCartel("Las contraseñas no coinciden. Verificá e intentá nuevamente.", "ERROR DE CONTRASEÑA", "🔐");
-                    return;
-                }
-                if (doc.exists) {
-                    mostrarCartel("Este número ya se encuentra registrado. Iniciá sesión con tu contraseña.", "CUENTA EXISTENTE", "ℹ️");
-                    return;
-                }
-
-                const submitBtn = document.getElementById('submit-btn');
-                submitBtn.disabled = true;
-                submitBtn.innerText = "Verificando invitación...";
-
-                if (!inviteCode) {
-                    submitBtn.disabled = false;
-                    submitBtn.innerText = "Crear cuenta";
-                    mostrarCartel("El código de invitación es obligatorio para crear una cuenta en Voyage.", "CÓDIGO REQUERIDO", "🔒");
-                    return;
-                }
-
-                const inviterSnap = await db.collection('users').where('referral_code', '==', inviteCode).limit(1).get();
-                if (inviterSnap.empty) {
-                    submitBtn.disabled = false;
-                    submitBtn.innerText = "Crear cuenta";
-                    mostrarCartel("El código de invitación ingresado no es válido o no existe. Verificalo con quien te invitó.", "CÓDIGO INVÁLIDO", "❌");
-                    return;
-                }
-
-                const codigoPatrocinadorValido = inviteCode;
-                submitBtn.innerText = "Abriendo Pasaporte Voyage...";
-
-                const uniqueCode = await generarCodigoUnico();
-                
-                const newUserObj = {
-                    phone: phone,
-                    password: password,
-                    referral_code: uniqueCode,
-                    invited_by: codigoPatrocinadorValido,
-                    balance: 1500, 
-                    profile_bonus_claimed: true, 
-                    has_active_product: false,
-                    is_validated: false, 
-                    alias: "",
-                    cbu: "",
-                    fullname: "",
-                    usdt_address: "", 
-                    investments: [],
-                    withdrawals: [],
-                    deposits: [],
-                    history: [{
-                        title: "Bono de Bienvenida Voyage",
-                        amount: 1500,
-                        type: "bonus",
-                        date: new Date().toLocaleDateString() + " " + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
-                    }],
-                    created_at: firebase.firestore.FieldValue.serverTimestamp()
-                };
-
-                await userRef.set(newUserObj);
-                localStorage.setItem('voyage_user_phone', phone);
-                submitBtn.disabled = false;
-                submitBtn.innerText = "Crear cuenta";
-                
-                escucharUsuario(phone);
-                mostrarCartel(`¡Bienvenido a Voyage! Se acreditaron tus $1.500 ARS de bienvenida. Tu N° de Pasaporte es ${uniqueCode}.`, "¡BIENVENIDO A BORDO!", "✈️");
-            } else {
-                if (!doc.exists || doc.data().password !== password) {
-                    mostrarCartel("Teléfono o contraseña incorrectos. Verificá tus datos.", "ACCESO DENEGADO", "❌");
-                    return;
-                }
-                localStorage.setItem('voyage_user_phone', phone);
-                escucharUsuario(phone);
-                mostrarCartel("¡Qué bueno verte de nuevo! Reclamá tu Bono Diario de Vuelo y revisá tus itinerarios.", "BIENVENIDO A VOYAGE", "🧭");
-            }
-        }
-
-        function escucharUsuario(phone) {
-            currentUserPhone = phone;
-            db.collection('users').doc(phone).onSnapshot(async doc => {
-                if (doc.exists) {
-                    currentUserData = doc.data();
-                    await sincronizarCiclosEnTabla();
-                    actualizarInterfazUI();
-                    contarReferidosYValidarComision();
-                }
-            });
-
-            document.getElementById('auth-screen').classList.add('hidden');
-            document.getElementById('app-screen').classList.remove('hidden');
-        }
-
-        async function sincronizarCiclosEnTabla() {
-            if (!currentUserData || !currentUserData.investments || currentUserData.investments.length === 0 || sincronizandoTabla) {
-                return;
-            }
-
-            const ahora = Date.now();
-            let huboCambios = false;
-            let saldoExtra = 0;
-            const historialActualizado = [...(currentUserData.history || [])];
-            const inversionesActualizadas = currentUserData.investments.map(inv => ({ ...inv }));
-
-            for (let i = 0; i < inversionesActualizadas.length; i++) {
-                const inv = inversionesActualizadas[i];
-
-                if (!inv.created_timestamp) {
-                    inv.created_timestamp = ahora;
-                    huboCambios = true;
-                }
-                if (!inv.last_payout_timestamp) {
-                    inv.last_payout_timestamp = inv.created_timestamp;
-                    huboCambios = true;
-                }
-                if (!inv.next_payout_timestamp) {
-                    inv.next_payout_timestamp = inv.last_payout_timestamp + DIA_MS;
-                    huboCambios = true;
-                }
-                if (inv.days_left === undefined) {
-                    inv.days_left = inv.duracion || 30;
-                    huboCambios = true;
-                }
-                if (!inv.status) {
-                    inv.status = inv.days_left > 0 ? 'active' : 'completed';
-                    huboCambios = true;
-                }
-
-                if (inv.days_left > 0 && ahora >= inv.next_payout_timestamp) {
-                    const transcurrido = ahora - inv.last_payout_timestamp;
-                    let ciclosCumplidos = Math.min(inv.days_left, Math.floor(transcurrido / DIA_MS));
-
-                    if (ciclosCumplidos >= 1) {
-                        let gananciaAcumulada = ciclosCumplidos * inv.daily;
-                        
-                        inv.days_left -= ciclosCumplidos;
-                        inv.last_payout_timestamp += ciclosCumplidos * DIA_MS;
-                        inv.next_payout_timestamp = inv.last_payout_timestamp + DIA_MS;
-                        
-                        if (inv.days_left <= 0) {
-                            inv.status = 'completed';
-                            const capitalDevuelto = inv.precio;
-                            gananciaAcumulada += capitalDevuelto;
-                            
-                            historialActualizado.unshift({
-                                title: `Cierre de Viaje: Devolución de Capital (${inv.nombre})`,
-                                amount: capitalDevuelto,
-                                type: "capital_refund",
-                                date: new Date().toLocaleDateString() + " " + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
-                            });
-                        } else {
-                            inv.status = 'active';
-                        }
-
-                        saldoExtra += gananciaAcumulada;
-                        huboCambios = true;
-
-                        historialActualizado.unshift({
-                            title: `Ganancia Diaria Voyage (${inv.nombre})`,
-                            amount: ciclosCumplidos * inv.daily,
-                            type: "earning",
-                            date: new Date().toLocaleDateString() + " " + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
-                        });
-                    }
-                }
-            }
-
-            if (huboCambios) {
-                const sigueActivoAlguno = inversionesActualizadas.some(inv => inv.days_left > 0 && inv.status !== 'completed');
-                sincronizandoTabla = true;
-                try {
-                    const updateData = {
-                        investments: inversionesActualizadas,
-                        has_active_product: sigueActivoAlguno,
-                        history: historialActualizado
-                    };
-                    if (saldoExtra > 0) {
-                        updateData.balance = firebase.firestore.FieldValue.increment(saldoExtra);
-                    }
-                    await db.collection('users').doc(currentUserPhone).update(updateData);
-                } finally {
-                    sincronizandoTabla = false;
-                }
-            }
-        }
-
-        function actualizarInterfazUI() {
-            if (!currentUserData) return;
-
-            document.getElementById('user-balance').innerText = currentUserData.balance ? currentUserData.balance.toLocaleString() : "0";
-            document.getElementById('profile-phone').innerText = currentUserData.phone;
-            document.getElementById('my-referral-code').innerText = currentUserData.referral_code || "Sin código";
-            
-            const memberCodeEl = document.getElementById('profile-member-code');
-            if (memberCodeEl) memberCodeEl.innerText = currentUserData.referral_code || "V------";
-
-            document.getElementById('user-holder').value = currentUserData.fullname || "";
-            document.getElementById('user-cbu').value = currentUserData.cbu || "";
-            document.getElementById('user-alias').value = currentUserData.alias || "";
-            document.getElementById('user-usdt-address').value = currentUserData.usdt_address || "";
-
-            const bankPreview = document.getElementById('card-bank-preview');
-            const usdtPreview = document.getElementById('card-usdt-preview');
-            const cardElement = document.getElementById('passport-card-element');
-            const visaBadge = document.getElementById('visa-status-badge');
-            const roleSub = document.getElementById('profile-role-sub');
-            const headerBadge = document.getElementById('passport-header-badge');
-            const badgeText = document.getElementById('passport-badge-text');
-
-            const tieneArs = currentUserData.fullname && currentUserData.cbu && currentUserData.alias;
-            const tieneUsdt = currentUserData.usdt_address && currentUserData.usdt_address.length > 10;
-
-            if (bankPreview) bankPreview.innerText = tieneArs ? currentUserData.alias : "Sin configurar";
-            if (usdtPreview) usdtPreview.innerText = tieneUsdt ? (currentUserData.usdt_address.slice(0, 6) + '...' + currentUserData.usdt_address.slice(-4)) : "---";
-
-            if (tieneArs || tieneUsdt) {
-                if (cardElement) {
-                    cardElement.className = "relative overflow-hidden rounded-3xl p-5 transition-all duration-700 passport-gold text-slate-950";
-                }
-                if (visaBadge) {
-                    visaBadge.className = "inline-block rounded-lg bg-emerald-950/20 px-2.5 py-1 text-[9px] font-black text-emerald-900 uppercase tracking-widest border border-emerald-950/25";
-                    visaBadge.innerText = "✔️ VISA APROBADA";
-                }
-                if (roleSub) {
-                    roleSub.innerText = "Viajero Gold / Pasaporte Activo";
-                    roleSub.className = "text-[10px] text-slate-900 mt-0.5 font-bold";
-                }
-                if (headerBadge) {
-                    headerBadge.className = "inline-flex items-center space-x-1.5 rounded-full border border-yellow-950/20 bg-yellow-950/10 px-2.5 py-0.5 text-[9px] font-extrabold tracking-[0.2em] text-yellow-950 uppercase";
-                }
-                if (badgeText) badgeText.innerText = "VOYAGE GOLD PASSPORT";
-            } else {
-                if (cardElement) {
-                    cardElement.className = "relative overflow-hidden rounded-3xl p-5 transition-all duration-700 passport-black text-[#F1F5F9]";
-                }
-                if (visaBadge) {
-                    visaBadge.className = "inline-block rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 text-[9px] font-bold text-amber-300 uppercase tracking-widest animate-pulse";
-                    visaBadge.innerText = "● VISA PENDIENTE";
-                }
-                if (roleSub) {
-                    roleSub.innerText = "Viajero / Socio en Espera";
-                    roleSub.className = "text-[10px] text-slate-400 mt-0.5";
-                }
-                if (headerBadge) {
-                    headerBadge.className = "inline-flex items-center space-x-1.5 rounded-full border border-slate-700 bg-slate-800/40 px-2.5 py-0.5 text-[9px] font-extrabold tracking-[0.2em] text-slate-300 uppercase";
-                }
-                if (badgeText) badgeText.innerText = "VOYAGE PASSPORT";
-            }
-
-            const investBtns = document.querySelectorAll('.btn-invest');
-            investBtns.forEach(btn => {
-                const nombreModelo = btn.getAttribute('data-plan');
-                const yaActivo = buscarPlanActivoPorNombre(nombreModelo);
-
-                if (yaActivo) {
-                    btn.innerText = "En Viaje";
-                    btn.classList.remove('gold-gradient', 'text-slate-950');
-                    btn.classList.add('bg-slate-800', 'text-slate-400', 'border', 'border-white/10');
-                } else {
-                    btn.innerText = "Viajar";
-                    btn.classList.add('gold-gradient', 'text-slate-950');
-                    btn.classList.remove('bg-slate-800', 'text-slate-400', 'border', 'border-white/10');
-                }
-            });
-
-            renderHistorial();
-            renderProductosActivos();
-            actualizarTemporizadoresEnVivo();
-        }
-
-        async function notificarDepositoTelegram() {
-            const depositInput = document.getElementById('deposit-amount');
-            const valorIngresado = parseFloat(depositInput.value);
-
-            let minValor = (depositoMetodoActual === 'ARS') ? 3000 : 2;
-
-            if (!valorIngresado || valorIngresado < minValor) {
-                mostrarCartel(`El monto mínimo permitido de depósito es de ${depositoMetodoActual === 'ARS' ? '$3.000 ARS' : '2 USDT'}.`, "MONTO INSUFICIENTE", "⚠️");
-                return;
-            }
-
-            const montoEnArs = (depositoMetodoActual === 'ARS') ? valorIngresado : Math.round(valorIngresado * COTIZACION_USDT);
-            const tituloHistorial = (depositoMetodoActual === 'ARS')
-                ? `Carga de Saldo (ARS)`
-                : `Carga de Saldo (${valorIngresado} USDT ≈ $${montoEnArs.toLocaleString()} ARS)`;
-
-            const nuevoHistorial = currentUserData.history || [];
-            nuevoHistorial.unshift({
-                title: tituloHistorial,
-                amount: montoEnArs,
-                type: "deposit",
-                status: "pending",
-                date: new Date().toLocaleDateString() + " " + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
-            });
-
-            const nuevosDepositos = currentUserData.deposits || [];
-            nuevosDepositos.unshift({
-                amount_ars: montoEnArs,
-                original_amount: valorIngresado,
-                date: new Date().toLocaleDateString(),
-                status: "pending",
-                method: depositoMetodoActual
-            });
-
-            await db.collection('users').doc(currentUserPhone).update({
-                history: nuevoHistorial,
-                deposits: nuevosDepositos
-            });
-
-            depositInput.value = '';
-            cerrarModal('modal-deposito');
-
-            const telegramUrl = `https://t.me/voyagead`; 
-            window.open(telegramUrl, '_blank');
-            mostrarCartel(`Tu solicitud de depósito por $${montoEnArs.toLocaleString()} ARS quedó registrada en la bitácora. Envía el comprobante a Soporte para su acreditación.`, "DEPÓSITO NOTIFICADO", "💳");
-        }
-
-        async function contarReferidosYValidarComision() {
-            if (!currentUserData || !currentUserData.referral_code) return;
-
-            const snapshot = await db.collection('users').where('invited_by', '==', currentUserData.referral_code).get();
-            
-            let totalInvitados = 0;
-            let totalValidados = 0;
-            let htmlList = "";
-            let comisionesPendientesASumar = 0;
-            let referidosProcesados = currentUserData.processed_commissions || [];
-            const historialActualizado = [...(currentUserData.history || [])];
-
-            if (snapshot.empty) {
-                document.getElementById('referrals-list').innerHTML = `<p class="text-xs text-slate-400 text-center py-2">Sin viajeros en tu tripulación.</p>`;
-                document.getElementById('count-total-refs').innerText = "0";
-                document.getElementById('count-active-refs').innerText = "0";
-                return;
-            }
-
-            snapshot.forEach(doc => {
-                totalInvitados++;
-                const data = doc.data();
-                const refPhone = doc.id;
-                
-                const tieneDepositoAprobado = data.deposits && data.deposits.some(d => d.status === 'approved');
-                
-                if (tieneDepositoAprobado) {
-                    totalValidados++;
-
-                    if (!referidosProcesados.includes(refPhone)) {
-                        comisionesPendientesASumar += 2000;
-                        referidosProcesados.push(refPhone);
-
-                        historialActualizado.unshift({
-                            title: `Comisión Invitado Validado ($2.000 ARS Fijo)`,
-                            amount: 2000,
-                            type: "referral_bonus",
-                            date: new Date().toLocaleDateString() + " " + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
-                        });
-                    }
-                }
-
-                const telOculto = data.phone ? data.phone.slice(0, 6) + '***' + data.phone.slice(-3) : 'Viajero';
-                const planInfo = (data.investments && data.investments.length > 0) ? data.investments[0].nombre : 'Sin reservas activas';
-
-                htmlList += `
-                    <div class="flex justify-between items-center bg-[#0d0d10] border border-white/5 p-2.5 rounded-xl text-xs animate-fade-in">
-                        <div>
-                            <p class="font-semibold text-white font-mono">${telOculto}</p>
-                            <p class="text-[10px] text-slate-400">${planInfo}</p>
-                        </div>
-                        <span class="px-2.5 py-0.5 rounded-lg text-[9px] font-bold ${tieneDepositoAprobado ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-amber-500/10 text-amber-300 border border-amber-500/20'}">
-                            ${tieneDepositoAprobado ? '✔️ Validado (+$2.000)' : '⏳ Pendiente'}
-                        </span>
-                    </div>
-                `;
-            });
-
-            document.getElementById('referrals-list').innerHTML = htmlList;
-            document.getElementById('count-total-refs').innerText = totalInvitados;
-            document.getElementById('count-active-refs').innerText = totalValidados;
-
-            if (comisionesPendientesASumar > 0) {
-                await db.collection('users').doc(currentUserPhone).update({
-                    balance: firebase.firestore.FieldValue.increment(comisionesPendientesASumar),
-                    processed_commissions: referidosProcesados,
-                    history: historialActualizado
-                });
-                mostrarCartel(`¡Recibiste +$${comisionesPendientesASumar.toLocaleString()} ARS por validación de nuevos miembros de tu tripulación!`, "TRIPULACIÓN VALIDADA", "🎉");
-            }
-        }
-
-        function renderProductosActivos() {
-            const container = document.getElementById('my-products-list');
-            if (!currentUserData || !currentUserData.investments || currentUserData.investments.length === 0) {
-                container.innerHTML = `<div class="aero-glass rounded-2xl p-5 text-center"><p class="text-sm text-slate-400">Aún no tienes itinerarios de viaje activos.</p></div>`;
-                return;
-            }
-
-            const listaConIndices = currentUserData.investments
-                .map((p, originalIndex) => ({ ...p, originalIndex }))
-                .reverse();
-
-            container.innerHTML = listaConIndices.map(p => {
-                const diasRestantes = p.days_left !== undefined ? p.days_left : p.duracion;
-                const estaFinalizado = diasRestantes <= 0 || p.status === 'completed';
-
-                return `
-                    <div class="aero-glass rounded-2xl p-4 space-y-2 ${estaFinalizado ? 'opacity-70' : 'border border-[#F3D078]/25'}">
-                        <div class="flex justify-between items-center">
-                            <h4 class="font-bold text-sm text-[#F3D078]">${p.nombre}</h4>
-                            ${estaFinalizado
-                                ? `<span class="text-[10px] bg-slate-800 text-slate-400 px-2.5 py-0.5 rounded-lg font-semibold">Viaje Completado</span>`
-                                : `<span class="text-[10px] bg-emerald-500/10 border border-emerald-400/20 text-emerald-300 px-2.5 py-0.5 rounded-lg font-bold">Día ${p.duracion - diasRestantes} de ${p.duracion}</span>`
-                            }
-                        </div>
-                        <div class="flex justify-between items-center text-xs text-slate-400">
-                            <span>Ingreso Diario: <strong class="text-white font-mono">ARS ${p.daily.toLocaleString()}</strong></span>
-                            <span>Salida: ${p.date}</span>
-                        </div>
-                        ${estaFinalizado
-                            ? `<div class="bg-[#050506] p-2.5 rounded-xl text-center mt-2 border border-white/5 text-[10px] text-emerald-300 font-bold">✔️ Viaje cerrado. Capital devuelto a tu balance.</div>`
-                            : `<div class="bg-[#050506] p-2.5 rounded-xl flex justify-between items-center mt-2 border border-white/5">
-                                <span class="text-[10px] text-slate-300">Próximo cobro en:</span>
-                                <span id="timer-plan-${p.originalIndex}" class="text-xs font-mono font-bold text-[#F3D078] bg-[#F3D078]/10 px-2.5 py-1 rounded-lg border border-[#F3D078]/20">Sincronizando...</span>
-                               </div>`
-                        }
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function actualizarTemporizadoresEnVivo() {
-            if (!currentUserData || !currentUserData.investments || currentUserData.investments.length === 0) return;
-
-            const ahora = Date.now();
-            let requiereSincronizar = false;
-
-            currentUserData.investments.forEach((inv, index) => {
-                const dias = inv.days_left !== undefined ? inv.days_left : inv.duracion;
-                if (dias <= 0 || inv.status === 'completed') return;
-
-                const targetTimestamp = inv.next_payout_timestamp || ((inv.last_payout_timestamp || inv.created_timestamp || ahora) + DIA_MS);
-                const diff = targetTimestamp - ahora;
-
-                if (diff <= 0) {
-                    requiereSincronizar = true;
-                    return;
-                }
-
-                const timerEl = document.getElementById(`timer-plan-${index}`);
-                if (timerEl) {
-                    const h = Math.floor(diff / (1000 * 60 * 60));
-                    const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-                    const s = Math.floor((diff % (1000 * 60)) / 1000);
-
-                    const hh = h < 10 ? '0' + h : h;
-                    const mm = m < 10 ? '0' + m : m;
-                    const ss = s < 10 ? '0' + s : s;
-
-                    timerEl.innerText = `${hh}h ${mm}m ${ss}s`;
-                }
-            });
-
-            if (requiereSincronizar) {
-                sincronizarCiclosEnTabla();
-            }
-        }
-
-        function renderHistorial() {
-            const container = document.getElementById('history-list');
-            if (!currentUserData || !currentUserData.history || currentUserData.history.length === 0) {
-                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">Sin movimientos registrados aún.</p>`;
-                return;
-            }
-            
-            container.innerHTML = currentUserData.history.map(item => {
-                let badgeEstado = "";
-                if (item.type === "withdraw") {
-                    const esCompletado = item.status === "completed";
-                    badgeEstado = `<span class="ml-2 text-[9px] px-2 py-0.5 rounded-full font-bold ${esCompletado ? 'bg-emerald-500/20 text-emerald-300' : 'bg-[#F3D078]/20 text-[#F3D078]'}">${esCompletado ? '🟢 Retirado' : '🟡 Pendiente'}</span>`;
-                } else if (item.type === "deposit") {
-                    const esAprobado = item.status === "approved";
-                    badgeEstado = `<span class="ml-2 text-[9px] px-2 py-0.5 rounded-full font-bold ${esAprobado ? 'bg-emerald-500/20 text-emerald-300' : 'bg-[#F3D078]/20 text-[#F3D078]'}">${esAprobado ? '🟢 Depositado' : '🟡 En Revisión'}</span>`;
-                }
-
-                return `
-                    <div class="flex justify-between items-center bg-[#0c0c0e] border border-white/5 p-2.5 rounded-xl text-xs">
-                        <div>
-                            <p class="font-semibold text-white flex items-center flex-wrap">${item.title} ${badgeEstado}</p>
-                            <p class="text-[9px] text-slate-400 mt-0.5">${item.date}</p>
-                        </div>
-                        <span class="${item.amount < 0 ? 'text-rose-400' : 'text-emerald-400'} font-bold font-mono shrink-0 ml-2">${item.amount < 0 ? '' : '+'}${item.amount.toLocaleString()} ARS</span>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        async function comprarProducto(nombre, precio, daily, duracion) {
-            const mismoPlanEnCurso = buscarPlanActivoPorNombre(nombre);
-            if (mismoPlanEnCurso) {
-                mostrarCartel(`Ya tienes activo tu viaje ${nombre} (${mismoPlanEnCurso.days_left} días restantes). Podrás volver a reservar este mismo destino cuando finalice su itinerario actual, o elegir otra ciudad diferente.`, "ITINERARIO EN CURSO", "⏳");
-                return;
-            }
-
-            if (currentUserData.balance < precio) {
-                mostrarCartel("Saldo insuficiente para reservar este itinerario. Realizá un depósito desde el botón Depositar en Inicio.", "SALDO INSUFICIENTE", "💳");
-                return;
-            }
-
-            const ahora = Date.now();
-            const proximoPago = ahora + DIA_MS;
-
-            const nuevoHistorial = currentUserData.history || [];
-            nuevoHistorial.unshift({
-                title: "Reserva de Viaje: " + nombre,
-                amount: -precio,
-                type: "purchase",
-                date: new Date().toLocaleDateString() + " " + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
-            });
-
-            const nuevasInversiones = currentUserData.investments || [];
-            nuevasInversiones.push({
-                nombre: nombre,
-                precio: precio,
-                daily: daily,
-                duracion: duracion,
-                status: "active",
-                date: new Date().toLocaleDateString(),
-                created_timestamp: ahora,
-                last_payout_timestamp: ahora,
-                next_payout_timestamp: proximoPago,
-                days_left: duracion
-            });
-
-            await db.collection('users').doc(currentUserPhone).update({
-                balance: firebase.firestore.FieldValue.increment(-precio),
-                has_active_product: true,
-                history: nuevoHistorial,
-                investments: nuevasInversiones
-            });
-
-            mostrarCartel(`¡Buen viaje! Adquiriste ${nombre}. Sigue el tiempo restante en tu Pasaporte.`, "¡ITINERARIO CONFIRMADO!", "🛫");
-        }
-
-        async function reclamarBonoDiario() {
-            const ahora = Date.now();
-
-            if (currentUserData.last_checkin_timestamp && (ahora - currentUserData.last_checkin_timestamp) < DIA_MS) {
-                const tiempoRestanteMs = DIA_MS - (ahora - currentUserData.last_checkin_timestamp);
-                const horasRestantes = Math.floor(tiempoRestanteMs / (1000 * 60 * 60));
-                const minutosRestantes = Math.floor((tiempoRestanteMs % (1000 * 60 * 60)) / (1000 * 60));
-                
-                mostrarCartel(`Debes esperar 24 hs entre cada reclamo. Vuelve en ${horasRestantes}h y ${minutosRestantes}m.`, "BONO DIARIO EN ESPERA", "⏳");
-                return;
-            }
-
-            const nuevoHistorial = currentUserData.history || [];
-            nuevoHistorial.unshift({
-                title: "Bono Diario de Vuelo Voyage",
-                amount: 250,
-                type: "bonus",
-                date: new Date().toLocaleDateString() + " " + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
-            });
-
-            await db.collection('users').doc(currentUserPhone).update({
-                balance: firebase.firestore.FieldValue.increment(250),
-                last_checkin_timestamp: ahora,
-                history: nuevoHistorial
-            });
-
-            mostrarCartel("¡Bono diario acreditado! Se sumaron +$250 ARS a tu balance.", "¡BONO DE VIAJE!", "🎁");
-        }
-
-        async function procesarSolicitudRetiro() {
-            const withdrawInput = document.getElementById('withdraw-amount');
-            const monto = parseFloat(withdrawInput.value);
-
-            const tieneProducto = currentUserData.has_active_product || (currentUserData.investments && currentUserData.investments.length > 0);
-            if (!tieneProducto) {
-                cerrarModal('modal-retiro');
-                mostrarCartel("Para solicitar un retiro debes realizar un depósito y adquirir una membresía de viaje en Inicio.", "REQUISITO DE RETIRO", "🔒");
-                return;
-            }
-
-            if (!monto || monto < 5000) {
-                mostrarCartel("El monto mínimo para retirar es de $5.000 ARS.", "MONTO MÍNIMO", "⚠️");
-                return;
-            }
-
-            if (monto > 10000000) {
-                mostrarCartel("El tope máximo por solicitud de retiro es de $10.000.000 ARS.", "LÍMITE EXCEDIDO", "⚠️");
-                return;
-            }
-
-            const tieneArs = currentUserData.fullname && currentUserData.cbu && currentUserData.alias;
-            const tieneUsdt = currentUserData.usdt_address && currentUserData.usdt_address.length > 10;
-
-            if (retiroMetodoActual === 'ARS' && !tieneArs) {
-                cerrarModal('modal-retiro');
-                navTo('perfil');
-                mostrarCartel("Completa tu Titular, Alias y CBU/CVU en Mi Visa antes de retirar en pesos.", "DATOS ARS FALTANTES", "🏦");
-                return;
-            }
-
-            if (retiroMetodoActual === 'USDT' && !tieneUsdt) {
-                cerrarModal('modal-retiro');
-                navTo('perfil');
-                mostrarCartel("Completa tu Dirección USDT (Red TRC20) en Mi Visa antes de retirar en cripto.", "DIRECCIÓN USDT FALTANTE", "🪙");
-                return;
-            }
-
-            if (monto > currentUserData.balance) {
-                mostrarCartel("Saldo insuficiente para retirar ese monto.", "SALDO INSUFICIENTE", "❌");
-                return;
-            }
-
-            const ahora = Date.now();
-
-            if (currentUserData.last_withdraw_timestamp && (ahora - currentUserData.last_withdraw_timestamp) < DIA_MS) {
-                const tiempoRestanteMs = DIA_MS - (ahora - currentUserData.last_withdraw_timestamp);
-                const horasRestantes = Math.floor(tiempoRestanteMs / (1000 * 60 * 60));
-                const minutosRestantes = Math.floor((tiempoRestanteMs % (1000 * 60 * 60)) / (1000 * 60));
-
-                mostrarCartel(`Solo puedes realizar 1 retiro cada 24 hs. Podrás volver en ${horasRestantes}h y ${minutosRestantes}m.`, "LÍMITE DIARIO", "⏳");
-                return;
-            }
-
-            const comision = Math.round(monto * 0.10);
-            const montoNetoArs = monto - comision;
-            const montoNetoUsdt = (montoNetoArs / COTIZACION_USDT).toFixed(2);
-
-            const tituloRetiro = (retiroMetodoActual === 'ARS')
-                ? `Retiro ARS (Neto $${montoNetoArs.toLocaleString()} • Fee 10%)`
-                : `Retiro USDT (Neto ${montoNetoUsdt} USDT • Fee 10%)`;
-
-            const nuevoHistorial = currentUserData.history || [];
-            nuevoHistorial.unshift({
-                title: tituloRetiro,
-                amount: -monto,
-                type: "withdraw",
-                status: "pending",
-                date: new Date().toLocaleDateString() + " " + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
-            });
-
-            const nuevosRetiros = currentUserData.withdrawals || [];
-            nuevosRetiros.unshift({
-                method: retiroMetodoActual,
-                amount_requested_ars: monto,
-                fee_10_percent_ars: comision,
-                net_to_pay_ars: montoNetoArs,
-                net_to_pay_usdt: retiroMetodoActual === 'USDT' ? parseFloat(montoNetoUsdt) : 0,
-                cbu: currentUserData.cbu || "",
-                alias: currentUserData.alias || "",
-                holder: currentUserData.fullname || "",
-                usdt_address: currentUserData.usdt_address || "",
-                date: new Date().toLocaleDateString(),
-                status: "pending"
-            });
-
-            await db.collection('users').doc(currentUserPhone).update({
-                balance: firebase.firestore.FieldValue.increment(-monto),
-                last_withdraw_timestamp: ahora,
-                history: nuevoHistorial,
-                withdrawals: nuevosRetiros
-            });
-
-            withdrawInput.value = '';
-            cerrarModal('modal-retiro');
-
-            const detalleFinal = (retiroMetodoActual === 'ARS')
-                ? `$${montoNetoArs.toLocaleString()} ARS netos en tu cuenta bancaria`
-                : `${montoNetoUsdt} USDT netos en tu billetera TRC20`;
-
-            mostrarCartel(`¡Solicitud enviada! Se descontaron $${monto.toLocaleString()} ARS (comisión 10%: $${comision.toLocaleString()} ARS). Recibirás ${detalleFinal}.`, "¡RETIRO SOLICITADO!", "💸");
-        }
-
-        async function guardarDatosBancarios() {
-            const holder = document.getElementById('user-holder').value.trim();
-            const cbu = document.getElementById('user-cbu').value.trim();
-            const alias = document.getElementById('user-alias').value.trim();
-            const usdt = document.getElementById('user-usdt-address').value.trim();
-
-            const completoArs = holder && cbu && alias;
-            const completoUsdt = usdt && usdt.length > 10;
-
-            if (!completoArs && !completoUsdt) {
-                mostrarCartel("Completa tus datos de cobro en pesos (Titular, Alias y CBU/CVU) o tu dirección USDT (TRC20) para aprobar tu Visa.", "DATOS INCOMPLETOS", "⚠️");
-                return;
-            }
-
-            const updatePayload = {
-                fullname: holder,
-                cbu: cbu,
-                alias: alias,
-                usdt_address: usdt
-            };
-
-            await db.collection('users').doc(currentUserPhone).update(updatePayload);
-            mostrarCartel("¡Tus datos de destino fueron guardados correctamente! Tu Visa Internacional Voyage ahora está Aprobada.", "VISA APROBADA", "✔️");
-        }
-
-        function navTo(screen) {
-            const views = ['inicio', 'productos', 'tripulacion', 'perfil'];
-            views.forEach(v => {
-                document.getElementById('view-' + v).classList.add('hidden');
-                document.getElementById('nav-btn-' + v).className = "text-slate-400 text-xs flex flex-col items-center space-y-1";
-            });
-
-            document.getElementById('view-' + screen).classList.remove('hidden');
-            document.getElementById('nav-btn-' + screen).className = "text-[#F3D078] font-semibold text-xs flex flex-col items-center space-y-1";
-
-            if (screen === 'productos') {
-                renderProductosActivos();
-                actualizarTemporizadoresEnVivo();
-            }
-        }
-
-        function compartirWhatsApp() {
-            const codigo = currentUserData && currentUserData.referral_code ? currentUserData.referral_code : "";
-            const inviteUrl = `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(codigo)}`;
-            const mensaje = `✈️ Viaja por el mundo con *VOYAGE*. Regístrate con mi código *${codigo}* y llévate *$1.500 ARS* de bienvenida 👉 ${inviteUrl}`;
-            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(mensaje)}`, '_blank');
-        }
-
-        function cerrarSesion() {
-            localStorage.removeItem('voyage_user_phone');
-            location.reload();
-        }
-
-        function copiarCbu() {
-            const cbuText = document.getElementById('cbu-text').innerText;
-            navigator.clipboard.writeText(cbuText).then(() => {
-                mostrarCartel("CBU 4530000800013866529417 copiado. Ya podés pegarlo en tu app bancaria o billetera.", "¡CBU COPIADO!", "📋");
-            });
-        }
-
-        function copiarUsdt() {
-            const usdtText = document.getElementById('usdt-addr-text').innerText;
-            navigator.clipboard.writeText(usdtText).then(() => {
-                mostrarCartel("Dirección USDT copiada al portapapeles. Envía únicamente a través de la red TRC20.", "¡DIRECCIÓN COPIADA!", "📋");
-            });
-        }
-
-        window.onload = function() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const refCode = urlParams.get('ref');
-
-            if (refCode) {
-                switchTab('register');
-                document.getElementById('invite-code').value = refCode.toUpperCase();
-            }
-
-            const savedPhone = localStorage.getItem('voyage_user_phone');
-            if (savedPhone) escucharUsuario(savedPhone);
-
-            setInterval(actualizarTemporizadoresEnVivo, 1000);
-        };
-    </script>
+  </div>
+
+  <!-- Custom Alert Modal -->
+  <div class="modal-backdrop" id="custom-modal">
+    <div class="modal-card">
+      <div class="modal-icon" id="modal-icon">⚠️</div>
+      <div class="modal-title" id="modal-title">Aviso del Sistema</div>
+      <div class="modal-body" id="modal-body">Mensaje</div>
+      <button class="btn btn-gold" onclick="closeModal()">Entendido</button>
+    </div>
+  </div>
+
+  <script>
+    // Configuración Global VOYAGE
+    const USDT_RATE = 1700;
+    const MIN_WITHDRAW_ARS = 5000;
+    const MAX_WITHDRAW_ARS = 10000000;
+    const DAILY_BONUS_ARS = 250;
+    const NOTIFY_DEPOSIT_URL = "https://t.me/voyagead";
+
+    const PLANS_DATA = [
+      { id: "economy", name: "Economy Class", dest: "Buenos Aires → Río de Janeiro", price: 15000, daily: 1200, days: 25 },
+      { id: "premium", name: "Premium Economy", dest: "Buenos Aires → Madrid", price: 35000, daily: 2900, days: 25 },
+      { id: "business", name: "Business Class", dest: "Madrid → París", price: 75000, daily: 6400, days: 25 },
+      { id: "first", name: "First Class", dest: "París → Dubái", price: 150000, daily: 13200, days: 25 },
+      { id: "royal", name: "Royal Suite", dest: "Dubái → Tokio", price: 300000, daily: 27000, days: 25 },
+      { id: "elite", name: "World Elite", dest: "Vuelta al Mundo VIP", price: 600000, daily: 56000, days: 25 }
+    ];
+
+    let currentUser = null;
+
+    // Obtener hora actual de Argentina (UTC-3 / America/Argentina/Buenos_Aires)
+    function getArgentinaTimeInfo() {
+      const now = new Date();
+      const argString = now.toLocaleString("en-US", { timeZone: "America/Argentina/Buenos_Aires" });
+      const argDate = new Date(argString);
+      const day = argDate.getDay(); // 0 = Domingo, 1 = Lunes ... 6 = Sábado
+      const hour = argDate.getHours();
+      const minutes = argDate.getMinutes();
+
+      // Lunes (1) a Sábado (6), de 09:00 a 20:59 (hasta las 21:00 hs)
+      const isOperationalDay = day >= 1 && day <= 6;
+      const isOperationalHour = hour >= 9 && hour < 21;
+      const isOpen = isOperationalDay && isOperationalHour;
+
+      const formattedTime = `${String(hour).padStart(2, '0')}:${String(minutes).padStart(2, '0')} hs`;
+      return { isOpen, day, hour, formattedTime };
+    }
+
+    function updateOperationalStatusUI() {
+      const status = getArgentinaTimeInfo();
+      const dot = document.getElementById("header-status-dot");
+      const text = document.getElementById("header-status-text");
+
+      if (status.isOpen) {
+        dot.style.backgroundColor = "#10b981";
+        dot.style.boxShadow = "0 0 8px #10b981";
+        text.textContent = "Operativo (09-21 hs)";
+        text.style.color = "#10b981";
+      } else {
+        dot.style.backgroundColor = "#ef4444";
+        dot.style.boxShadow = "0 0 8px #ef4444";
+        text.textContent = "Fuera de Horario";
+        text.style.color = "#f87171";
+      }
+    }
+
+    // Modal Helper
+    function showModal(title, message, icon = "⚠️") {
+      document.getElementById("modal-icon").textContent = icon;
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-body").innerHTML = message;
+      document.getElementById("custom-modal").classList.add("active");
+    }
+
+    function closeModal() {
+      document.getElementById("custom-modal").classList.remove("active");
+    }
+
+    // Formatters
+    function formatARS(val) {
+      return "$" + Number(val).toLocaleString("es-AR") + " ARS";
+    }
+
+    function copyText(text, label) {
+      navigator.clipboard.writeText(text).then(() => {
+        showModal("Copiado", `<strong>${label}</strong> copiado al portapapeles correctamente.`, "✅");
+      }).catch(() => {
+        showModal("Dato Oficial", `Copiá manualmente:<br><br><strong>${text}</strong>`, "📋");
+      });
+    }
+
+    function copyInviteCode() {
+      if (!currentUser) return;
+      copyText(currentUser.inviteCode, "Tu código de invitación");
+    }
+
+    // Auth Logic
+    function switchAuthTab(tab) {
+      document.getElementById("tab-login").classList.toggle("active", tab === "login");
+      document.getElementById("tab-register").classList.toggle("active", tab === "register");
+      document.getElementById("form-login").classList.toggle("hidden", tab !== "login");
+      document.getElementById("form-register").classList.toggle("hidden", tab !== "register");
+    }
+
+    function getUsersDB() {
+      return JSON.parse(localStorage.getItem("voyage_users_db") || "{}");
+    }
+
+    function saveUsersDB(db) {
+      localStorage.setItem("voyage_users_db", JSON.stringify(db));
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById("reg-name").value.trim();
+      const phone = document.getElementById("reg-phone").value.trim();
+      const pass = document.getElementById("reg-pass").value;
+      const invite = document.getElementById("reg-invite").value.trim();
+
+      if (!invite) {
+        showModal("Código Requerido", "Necesitás un código de invitación válido para registrarte en VOYAGE.");
+        return;
+      }
+
+      const db = getUsersDB();
+      if (db[phone]) {
+        showModal("Cuenta Existente", "Este número de teléfono ya está registrado. Iniciá sesión con tu contraseña.");
+        return;
+      }
+
+      const generatedCode = "VOY-" + Math.floor(1000 + Math.random() * 9000);
+      db[phone] = {
+        name,
+        phone,
+        pass,
+        inviteCode: generatedCode,
+        referredBy: invite,
+        balance: 0,
+        cbu: "",
+        usdt: "",
+        lastBonus: 0,
+        activePlans: [],
+        history: []
+      };
+
+      saveUsersDB(db);
+      localStorage.setItem("voyage_session_phone", phone);
+      loadUserSession(phone);
+      showModal("¡Bienvenido a VOYAGE!", `Tu pasaporte fue emitido con éxito.<br>Recordá notificar tus depósitos usando tu número registrado: <strong>${phone}</strong>.`, "🛂");
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const phone = document.getElementById("login-phone").value.trim();
+      const pass = document.getElementById("login-pass").value;
+
+      const db = getUsersDB();
+      if (!db[phone] || db[phone].pass !== pass) {
+        showModal("Datos Incorrectos", "El número de teléfono o la contraseña no coinciden.");
+        return;
+      }
+
+      localStorage.setItem("voyage_session_phone", phone);
+      loadUserSession(phone);
+    }
+
+    function logoutUser() {
+      localStorage.removeItem("voyage_session_phone");
+      currentUser = null;
+      document.getElementById("main-app").classList.add("hidden");
+      document.getElementById("auth-view").classList.remove("hidden");
+    }
+
+    function loadUserSession(phone) {
+      const db = getUsersDB();
+      if (!db[phone]) return;
+      currentUser = db[phone];
+
+      document.getElementById("auth-view").classList.add("hidden");
+      document.getElementById("main-app").classList.remove("hidden");
+
+      // Actualizar enlace de notificación de depósito con datos del usuario
+      const msg = encodeURIComponent(`Hola VOYAGE, notifiqué un depósito. Mi número registrado es: ${currentUser.phone} (ID: ${currentUser.inviteCode}). Adjunto mi comprobante:`);
+      document.getElementById("btn-notify-deposit").href = `${NOTIFY_DEPOSIT_URL}?text=${msg}`;
+
+      renderAllUI();
+    }
+
+    function syncUserToDB() {
+      if (!currentUser) return;
+      const db = getUsersDB();
+      db[currentUser.phone] = currentUser;
+      saveUsersDB(db);
+      renderAllUI();
+    }
+
+    // Navigation
+    function navigateTo(sectionId, subTab = null) {
+      document.querySelectorAll(".view-section").forEach(sec => sec.classList.remove("active"));
+      document.getElementById(sectionId).classList.add("active");
+
+      document.querySelectorAll(".nav-item").forEach(item => {
+        item.classList.toggle("active", item.getAttribute("data-target") === sectionId);
+      });
+
+      if (sectionId === "sec-wallet" && subTab) {
+        switchWalletTab(subTab);
+      }
+    }
+
+    function switchWalletTab(tab) {
+      document.getElementById("wtab-deposit").classList.toggle("active", tab === "deposit");
+      document.getElementById("wtab-withdraw").classList.toggle("active", tab === "withdraw");
+      document.getElementById("wallet-deposit-panel").classList.toggle("hidden", tab !== "deposit");
+      document.getElementById("wallet-withdraw-panel").classList.toggle("hidden", tab !== "withdraw");
+      updateWithdrawPreview();
+    }
+
+    // Daily Bonus
+    function claimDailyBonus() {
+      if (!currentUser) return;
+      const now = Date.now();
+      const cooldown = 24 * 60 * 60 * 1000;
+      if (now - currentUser.lastBonus < cooldown) {
+        const hoursLeft = Math.ceil((cooldown - (now - currentUser.lastBonus)) / (1000 * 60 * 60));
+        showModal("Bono en Espera", `Ya reclamaste tu bono diario. Volvé en <strong>${hoursLeft} horas</strong>.`, "⏳");
+        return;
+      }
+
+      currentUser.balance += DAILY_BONUS_ARS;
+      currentUser.lastBonus = now;
+      currentUser.history.unshift({
+        title: "Bono Diario de Vuelo",
+        date: new Date().toLocaleString("es-AR"),
+        amount: `+$${DAILY_BONUS_ARS} ARS`,
+        type: "in"
+      });
+      syncUserToDB();
+      showModal("¡Bono Acreditado!", `Se sumaron <strong>+$${DAILY_BONUS_ARS} ARS</strong> a tu saldo disponible.`, "🎁");
+    }
+
+    // Activate Plan
+    function activatePlan(planId) {
+      if (!currentUser) return;
+      const plan = PLANS_DATA.find(p => p.id === planId);
+      if (!plan) return;
+
+      // Regla: Múltiples destinos distintos permitidos, pero no duplicar el mismo activo
+      const alreadyActive = currentUser.activePlans.some(ap => ap.id === plan.id);
+      if (alreadyActive) {
+        showModal("Itinerario ya Activo", `Ya tenés activo el destino <strong>${plan.name}</strong>. Podés activar cualquier otro destino diferente o esperar a que finalice este ciclo.`, "✈️");
+        return;
+      }
+
+      if (currentUser.balance < plan.price) {
+        showModal("Saldo Insuficiente", `Necesitás <strong>${formatARS(plan.price)}</strong> para abordar <strong>${plan.name}</strong>.<br><br>Podés realizar un depósito las 24 hs y notificarlo con tu comprobante y número registrado en <strong>t.me/voyagead</strong>.`, "💳");
+        return;
+      }
+
+      currentUser.balance -= plan.price;
+      currentUser.activePlans.push({
+        id: plan.id,
+        name: plan.name,
+        dest: plan.dest,
+        daily: plan.daily,
+        daysLeft: plan.days,
+        activatedAt: new Date().toLocaleDateString("es-AR")
+      });
+
+      currentUser.history.unshift({
+        title: `Activación ${plan.name}`,
+        date: new Date().toLocaleString("es-AR"),
+        amount: `-${formatARS(plan.price)}`,
+        type: "out"
+      });
+
+      syncUserToDB();
+      showModal("¡Pasaje Emitido!", `Activaste <strong>${plan.name}</strong> (${plan.dest}). Generarás <strong>${formatARS(plan.daily)}</strong> diarios.`, "🛫");
+    }
+
+    // Withdraw Logic (Horario Lunes a Sábado de 09:00 a 21:00 hs, sin espera de 24 hs)
+    function updateWithdrawPreview() {
+      if (!currentUser) return;
+      const method = document.getElementById("withdraw-method").value;
+      const amount = parseFloat(document.getElementById("withdraw-amount").value) || 0;
+      const hint = document.getElementById("withdraw-conversion-hint");
+      const destInput = document.getElementById("withdraw-dest-display");
+
+      if (method === "USDT") {
+        const usdtVal = (amount / USDT_RATE).toFixed(2);
+        hint.textContent = `Recibirás: ${usdtVal} USDT (Tasa: 1 USDT = $1.700 ARS)`;
+        destInput.value = currentUser.usdt || "";
+        destInput.placeholder = "Falta configurar Wallet USDT TRC20 en Mi Visa";
+      } else {
+        hint.textContent = `Recibirás: ${formatARS(amount)}`;
+        destInput.value = currentUser.cbu || "";
+        destInput.placeholder = "Falta configurar CBU/CVU en Mi Visa";
+      }
+    }
+
+    function procesarSolicitudRetiro(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      // 1. Validación estricta de horario operativo: Lunes a Sábado de 09:00 a 21:00 hs (Argentina)
+      const schedule = getArgentinaTimeInfo();
+      if (!schedule.isOpen) {
+        showModal(
+          "Fuera de Servicio Operativo",
+          `Actualmente nos encontramos <strong>fuera de servicio operativo</strong> (Hora Argentina: ${schedule.formattedTime}).<br><br>Nuestro horario de atención y procesamiento de retiros es de <strong>Lunes a Sábado de 09:00 a 21:00 hs</strong>. Por favor, volvé a intentarlo dentro de esa franja horaria.`,
+          "🕒"
+        );
+        return;
+      }
+
+      // 2. Validar itinerario activo
+      if (currentUser.activePlans.length === 0) {
+        showModal("Requisito de Vuelo", "Necesitás tener al menos <strong>1 destino activo</strong> en tu cuenta para poder solicitar retiros.", "🛂");
+        return;
+      }
+
+      const method = document.getElementById("withdraw-method").value;
+      const amount = parseFloat(document.getElementById("withdraw-amount").value);
+      const destination = method === "USDT" ? currentUser.usdt : currentUser.cbu;
+
+      // 3. Validar datos de cobro en Mi Visa
+      if (!destination) {
+        showModal("Datos Incompletos", `Primero configurá tu cuenta de destino (${method}) en la pestaña <strong>Mi Visa</strong>.`);
+        return;
+      }
+
+      // 4. Validar montos
+      if (isNaN(amount) || amount < MIN_WITHDRAW_ARS || amount > MAX_WITHDRAW_ARS) {
+        showModal("Monto Inválido", `El retiro mínimo es de <strong>${formatARS(MIN_WITHDRAW_ARS)}</strong> y el máximo es de <strong>${formatARS(MAX_WITHDRAW_ARS)}</strong>.`);
+        return;
+      }
+
+      if (amount > currentUser.balance) {
+        showModal("Saldo Insuficiente", "No contás con saldo disponible suficiente para este retiro.");
+        return;
+      }
+
+      // Procesar retiro dentro del horario permitido
+      currentUser.balance -= amount;
+      const detailLabel = method === "USDT" ? `${(amount / USDT_RATE).toFixed(2)} USDT (TRC20)` : formatARS(amount);
+
+      currentUser.history.unshift({
+        title: `Retiro (${method}) — En Proceso`,
+        date: new Date().toLocaleString("es-AR"),
+        amount: `-${formatARS(amount)}`,
+        type: "out"
+      });
+
+      document.getElementById("withdraw-amount").value = "";
+      syncUserToDB();
+
+      showModal(
+        "Solicitud de Retiro Enviada",
+        `Tu retiro por <strong>${detailLabel}</strong> hacia <code>${destination}</code> ingresó en horario operativo y será acreditado a la brevedad.`,
+        "✅"
+      );
+    }
+
+    // Save Visa Details
+    function saveVisaDetails(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      currentUser.cbu = document.getElementById("visa-cbu").value.trim();
+      currentUser.usdt = document.getElementById("visa-usdt").value.trim();
+      syncUserToDB();
+      showModal("Mi Visa Actualizada", "Tus datos de cobro fueron guardados correctamente.", "🛂");
+    }
+
+    // Render Complete UI
+    function renderAllUI() {
+      if (!currentUser) return;
+
+      // Balances
+      document.getElementById("ui-balance").textContent = formatARS(currentUser.balance);
+      document.getElementById("w-avail-balance").textContent = formatARS(currentUser.balance);
+      const usdtEquiv = (currentUser.balance / USDT_RATE).toFixed(2);
+      document.getElementById("ui-balance-usdt").textContent = `≈ ${usdtEquiv} USDT (1 USDT = $1.700 ARS)`;
+
+      // User Info
+      document.getElementById("ui-user-code").textContent = currentUser.inviteCode;
+      document.getElementById("crew-invite-code").textContent = currentUser.inviteCode;
+      document.getElementById("visa-user-name").textContent = currentUser.name;
+      document.getElementById("visa-user-phone").textContent = currentUser.phone;
+      document.getElementById("dep-user-phone").textContent = currentUser.phone;
+      document.getElementById("visa-cbu").value = currentUser.cbu || "";
+      document.getElementById("visa-usdt").value = currentUser.usdt || "";
+
+      // Active Plans
+      const activeList = document.getElementById("ui-active-plans-list");
+      document.getElementById("ui-active-count").textContent = `${currentUser.activePlans.length} activos`;
+
+      if (currentUser.activePlans.length === 0) {
+        activeList.innerHTML = `<p style="font-size:0.82rem; color:var(--text-muted); text-align:center; padding:12px 0;">Aún no tenés destinos activos. Explorá la pestaña <strong>Destinos</strong> para comenzar.</p>`;
+      } else {
+        activeList.innerHTML = currentUser.activePlans.map(ap => `
+          <div class="tx-item">
+            <div>
+              <div class="tx-title" style="color:var(--gold-light);">✈️ ${ap.name}</div>
+              <div class="tx-date">${ap.dest} • ${ap.daysLeft} días restantes</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="tx-amount" style="color:var(--success);">+${formatARS(ap.daily)}/día</div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // Catalog
+      const catalogEl = document.getElementById("plans-catalog");
+      catalogEl.innerHTML = PLANS_DATA.map(plan => {
+        const isActive = currentUser.activePlans.some(ap => ap.id === plan.id);
+        const usdtPrice = (plan.price / USDT_RATE).toFixed(2);
+        return `
+          <div class="plan-card">
+            <span class="plan-badge">${isActive ? "EN CURSO" : plan.days + " DÍAS"}</span>
+            <div class="plan-title">${plan.name}</div>
+            <div class="plan-dest">📍 ${plan.dest}</div>
+            <div class="plan-stats">
+              <div>
+                <div class="stat-val" style="color:var(--gold-light);">${formatARS(plan.price)}</div>
+                <div class="stat-lbl">≈ ${usdtPrice} USDT</div>
+              </div>
+              <div>
+                <div class="stat-val" style="color:var(--success);">+${formatARS(plan.daily)}</div>
+                <div class="stat-lbl">Renta Diaria</div>
+              </div>
+              <div>
+                <div class="stat-val">${formatARS(plan.daily * plan.days)}</div>
+                <div class="stat-lbl">Retorno Total</div>
+              </div>
+            </div>
+            <button class="btn ${isActive ? 'btn-outline' : 'btn-gold'} btn-sm" onclick="activatePlan('${plan.id}')">
+              ${isActive ? 'Destino Activo ✓' : 'Activar Destino'}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      // History
+      const historyEl = document.getElementById("ui-tx-history");
+      if (!currentUser.history || currentUser.history.length === 0) {
+        historyEl.innerHTML = `<p style="font-size:0.8rem; color:var(--text-muted); text-align:center; padding:10px 0;">Sin movimientos recientes.</p>`;
+      } else {
+        historyEl.innerHTML = currentUser.history.map(tx => `
+          <div class="tx-item">
+            <div>
+              <div class="tx-title">${tx.title}</div>
+              <div class="tx-date">${tx.date}</div>
+            </div>
+            <div class="tx-amount" style="color:${tx.type === 'in' ? 'var(--success)' : 'var(--gold-light)'};">
+              ${tx.amount}
+            </div>
+          </div>
+        `).join("");
+      }
+
+      updateWithdrawPreview();
+    }
+
+    // Init
+    window.addEventListener("DOMContentLoaded", () => {
+      updateOperationalStatusUI();
+      setInterval(updateOperationalStatusUI, 30000);
+
+      const savedPhone = localStorage.getItem("voyage_session_phone");
+      if (savedPhone) {
+        loadUserSession(savedPhone);
+      }
+    });
+  </script>
 </body>
 </html>
