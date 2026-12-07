@@ -206,13 +206,13 @@
 
             <!-- Catálogo de 6 Destinos Internacionales -->
             <div class="space-y-3.5">
-                <!-- Economy Class -->
+                <!-- Economy Class (Única vez en toda la cuenta) -->
                 <div class="aero-glass rounded-2xl p-4 flex space-x-4 items-center">
                     <img src="vip1.png" alt="Río & Búzios" class="w-24 h-20 object-cover rounded-xl border border-white/5" onerror="this.src='vip1.PNG'">
                     <div class="flex-1">
                         <div class="flex justify-between items-center">
                             <span class="text-[9px] font-extrabold uppercase tracking-wider bg-[#F3D078]/10 text-[#F3D078] px-2.5 py-0.5 rounded-full border border-[#F3D078]/25">Economy Class</span>
-                            <span class="text-[10px] text-slate-400">3 Días</span>
+                            <span class="text-[10px] text-slate-400">3 Días • 1 Uso</span>
                         </div>
                         <h3 class="font-bold text-sm text-white mt-1.5">Río de Janeiro & Búzios 🇧🇷</h3>
                         <p class="text-xs text-emerald-400 font-semibold mt-0.5">Diario: ARS 500</p>
@@ -643,7 +643,7 @@
 
             <div class="bg-emerald-500/10 border border-emerald-400/25 rounded-xl p-2.5 text-[10px] text-slate-300 leading-relaxed space-y-1">
                 <p>🕒 <strong>Horario Operativo:</strong> Lunes a Sábado de <strong>09:00 a 21:00 hs</strong>.</p>
-                <p>✔️ Requisito: Visa aprobada y al menos <strong>1 itinerario de viaje activo</strong>.</p>
+                <p>✔️ Requisito: Visa aprobada, depósito aprobado y al menos <strong>1 itinerario de viaje activo</strong>.</p>
             </div>
 
             <div class="flex space-x-2.5 pt-1">
@@ -685,6 +685,7 @@
 
         const DIA_MS = 24 * 60 * 60 * 1000;
         const COTIZACION_USDT = 1700;
+        const PLAN_UNICO_ECONOMY = "Economy Class - Río & Búzios";
         let mode = 'register';
         let currentUserPhone = null;
         let currentUserData = null;
@@ -869,6 +870,14 @@
                 const dias = inv.days_left !== undefined ? inv.days_left : 30;
                 return inv.nombre === nombrePlan && dias > 0 && inv.status !== 'completed';
             }) || null;
+        }
+
+        // Verifica si el usuario ya obtuvo alguna vez el plan Economy (activo o finalizado)
+        function yaObtuvoEconomyAlgunaVez() {
+            if (!currentUserData || !currentUserData.investments || currentUserData.investments.length === 0) {
+                return false;
+            }
+            return currentUserData.investments.some(inv => inv.nombre === PLAN_UNICO_ECONOMY);
         }
 
         async function generarCodigoUnico() {
@@ -1147,6 +1156,8 @@
             }
 
             const investBtns = document.querySelectorAll('.btn-invest');
+            const economyUsado = yaObtuvoEconomyAlgunaVez();
+
             investBtns.forEach(btn => {
                 const nombreModelo = btn.getAttribute('data-plan');
                 const yaActivo = buscarPlanActivoPorNombre(nombreModelo);
@@ -1155,10 +1166,14 @@
                     btn.innerText = "En Viaje";
                     btn.classList.remove('gold-gradient', 'text-slate-950');
                     btn.classList.add('bg-slate-800', 'text-slate-400', 'border', 'border-white/10');
+                } else if (nombreModelo === PLAN_UNICO_ECONOMY && economyUsado) {
+                    btn.innerText = "Adquirido";
+                    btn.classList.remove('gold-gradient', 'text-slate-950');
+                    btn.classList.add('bg-slate-800', 'text-slate-500', 'border', 'border-white/5');
                 } else {
                     btn.innerText = "Viajar";
                     btn.classList.add('gold-gradient', 'text-slate-950');
-                    btn.classList.remove('bg-slate-800', 'text-slate-400', 'border', 'border-white/10');
+                    btn.classList.remove('bg-slate-800', 'text-slate-400', 'text-slate-500', 'border', 'border-white/10', 'border-white/5');
                 }
             });
 
@@ -1395,7 +1410,16 @@
         async function comprarProducto(nombre, precio, daily, duracion) {
             const mismoPlanEnCurso = buscarPlanActivoPorNombre(nombre);
             if (mismoPlanEnCurso) {
-                mostrarCartel(`Ya tienes activo tu viaje ${nombre} (${mismoPlanEnCurso.days_left} días restantes). Podrás volver a reservar este mismo destino cuando finalice su itinerario actual, o elegir otra ciudad diferente.`, "ITINERARIO EN CURSO", "⏳");
+                if (nombre === PLAN_UNICO_ECONOMY) {
+                    mostrarCartel(`Ya tienes activo tu itinerario ${nombre} (${mismoPlanEnCurso.days_left} días restantes). Recuerda que este plan es de un único uso por cuenta; una vez finalizado podrás elegir cualquiera de las categorías superiores.`, "ITINERARIO EN CURSO", "⏳");
+                } else {
+                    mostrarCartel(`Ya tienes activo tu viaje ${nombre} (${mismoPlanEnCurso.days_left} días restantes). Podrás volver a reservar este mismo destino cuando finalice su itinerario actual, o elegir otra ciudad diferente.`, "ITINERARIO EN CURSO", "⏳");
+                }
+                return;
+            }
+
+            if (nombre === PLAN_UNICO_ECONOMY && yaObtuvoEconomyAlgunaVez()) {
+                mostrarCartel("El plan Economy Class - Río & Búzios solo puede adquirirse 1 vez en toda la cuenta. Elige cualquiera de los planes superiores (Premium, Business, First, Royal Suite o World Elite), que sí son renovables al finalizar.", "PLAN DE USO ÚNICO", "🔒");
                 return;
             }
 
@@ -1484,10 +1508,22 @@
             const withdrawInput = document.getElementById('withdraw-amount');
             const monto = parseFloat(withdrawInput.value);
 
-            const tieneProducto = currentUserData.has_active_product || (currentUserData.investments && currentUserData.investments.length > 0);
-            if (!tieneProducto) {
+            // 2. Requiere tener al menos un depósito aprobado
+            const tieneDepositoAprobado = currentUserData.deposits && currentUserData.deposits.some(d => d.status === 'approved');
+            if (!tieneDepositoAprobado) {
                 cerrarModal('modal-retiro');
-                mostrarCartel("Para solicitar un retiro debes realizar un depósito y adquirir una membresía de viaje en Inicio.", "REQUISITO DE RETIRO", "🔒");
+                mostrarCartel("Para solicitar un retiro primero debes realizar un depósito aprobado y tener un itinerario de viaje activo.", "DEPÓSITO REQUERIDO", "💳");
+                return;
+            }
+
+            // 3. Requiere tener al menos un plan activo vigente
+            const tienePlanActivoVigente = currentUserData.investments && currentUserData.investments.some(inv => {
+                const dias = inv.days_left !== undefined ? inv.days_left : inv.duracion;
+                return dias > 0 && inv.status !== 'completed';
+            });
+            if (!tienePlanActivoVigente) {
+                cerrarModal('modal-retiro');
+                mostrarCartel("Para solicitar un retiro debes poseer al menos 1 itinerario de viaje activo en Inicio.", "PLAN ACTIVO REQUERIDO", "🔒");
                 return;
             }
 
