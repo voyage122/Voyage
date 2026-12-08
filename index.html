@@ -121,7 +121,7 @@
                             <input type="password" id="confirm-password" placeholder="Confirmar contraseña" autocomplete="new-password" class="w-full bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none">
                         </div>
 
-                        <!-- Código de Invitación Obligatorio (Validado por JS para no bloquear Login) -->
+                        <!-- Código de Invitación Obligatorio -->
                         <div class="flex items-center border-b border-white/10 focus-within:border-[#F3D078] pb-3 transition-colors">
                             <input type="text" id="invite-code" placeholder="Código de invitación (Obligatorio)" autocomplete="off" class="w-full bg-transparent text-sm text-[#F3D078] font-mono placeholder-slate-500 focus:outline-none uppercase">
                         </div>
@@ -202,6 +202,15 @@
                     <p class="text-xs text-slate-300 mt-0.5">Reclama $250 ARS cada 24 horas</p>
                 </div>
                 <button onclick="reclamarBonoDiario()" id="btn-checkin" class="gold-gradient text-slate-950 font-bold px-4 py-2 rounded-xl text-xs transition shadow shrink-0">Reclamar $250</button>
+            </div>
+
+            <!-- Aviso de activación de destinos (se oculta automáticamente al aprobar depósito) -->
+            <div id="deposit-lock-banner" class="bg-amber-500/10 border border-amber-400/25 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                <div class="text-xs text-amber-200 leading-snug">
+                    <span class="font-extrabold uppercase tracking-wider block text-[10px] text-amber-300">🔒 Destinos Bloqueados</span>
+                    Realiza tu primer depósito aprobado para habilitar la reserva de vuelos y usar tus bonos.
+                </div>
+                <button onclick="abrirModalDeposito()" class="gold-gradient text-slate-950 font-extrabold px-3 py-1.5 rounded-xl text-[11px] shrink-0">Depositar</button>
             </div>
 
             <!-- Catálogo de 6 Destinos Internacionales -->
@@ -410,6 +419,7 @@
                 </div>
             </div>
         </main>
+
         <!-- PESTAÑA 4: MI PASAPORTE / PERFIL VIP -->
         <main id="view-perfil" class="hidden p-4 space-y-4 max-w-lg mx-auto w-full flex-1">
             
@@ -693,6 +703,11 @@
         let depositoMetodoActual = 'ARS';
         let retiroMetodoActual = 'ARS';
 
+        // Verifica si el usuario tiene al menos 1 depósito aprobado
+        function tieneDepositoAprobadoUsuario() {
+            return !!(currentUserData && currentUserData.deposits && currentUserData.deposits.some(d => d.status === 'approved'));
+        }
+
         // Validación de Horario Operativo Argentina: Lunes a Sábado de 09:00 a 21:00 hs
         function verificarHorarioOperativo() {
             const ahora = new Date();
@@ -972,7 +987,7 @@
                 submitBtn.innerText = "Crear cuenta";
                 
                 escucharUsuario(phone);
-                mostrarCartel(`¡Bienvenido a Voyage! Se acreditaron tus $1.500 ARS de bienvenida. Tu N° de Pasaporte es ${uniqueCode}.`, "¡BIENVENIDO A BORDO!", "✈️");
+                mostrarCartel(`¡Bienvenido a Voyage! Se acreditaron tus $1.500 ARS de bienvenida. Tu N° de Pasaporte es ${uniqueCode}. Realiza tu primer depósito para activar los destinos.`, "¡BIENVENIDO A BORDO!", "✈️");
             } else {
                 if (!doc.exists || doc.data().password !== password) {
                     mostrarCartel("Teléfono o contraseña incorrectos. Verificá tus datos.", "ACCESO DENEGADO", "❌");
@@ -1155,6 +1170,16 @@
                 if (badgeText) badgeText.innerText = "VOYAGE PASSPORT";
             }
 
+            const tieneDeposito = tieneDepositoAprobadoUsuario();
+            const lockBanner = document.getElementById('deposit-lock-banner');
+            if (lockBanner) {
+                if (tieneDeposito) {
+                    lockBanner.classList.add('hidden');
+                } else {
+                    lockBanner.classList.remove('hidden');
+                }
+            }
+
             const investBtns = document.querySelectorAll('.btn-invest');
             const economyUsado = yaObtuvoEconomyAlgunaVez();
 
@@ -1162,18 +1187,22 @@
                 const nombreModelo = btn.getAttribute('data-plan');
                 const yaActivo = buscarPlanActivoPorNombre(nombreModelo);
 
-                if (yaActivo) {
-                    btn.innerText = "En Viaje";
+                if (!tieneDeposito) {
+                    btn.innerText = "🔒 Depositar";
                     btn.classList.remove('gold-gradient', 'text-slate-950');
+                    btn.classList.add('bg-slate-800', 'text-amber-300', 'border', 'border-amber-400/25');
+                } else if (yaActivo) {
+                    btn.innerText = "En Viaje";
+                    btn.classList.remove('gold-gradient', 'text-slate-950', 'text-amber-300', 'border-amber-400/25');
                     btn.classList.add('bg-slate-800', 'text-slate-400', 'border', 'border-white/10');
                 } else if (nombreModelo === PLAN_UNICO_ECONOMY && economyUsado) {
                     btn.innerText = "Adquirido";
-                    btn.classList.remove('gold-gradient', 'text-slate-950');
+                    btn.classList.remove('gold-gradient', 'text-slate-950', 'text-amber-300', 'border-amber-400/25');
                     btn.classList.add('bg-slate-800', 'text-slate-500', 'border', 'border-white/5');
                 } else {
                     btn.innerText = "Viajar";
                     btn.classList.add('gold-gradient', 'text-slate-950');
-                    btn.classList.remove('bg-slate-800', 'text-slate-400', 'text-slate-500', 'border', 'border-white/10', 'border-white/5');
+                    btn.classList.remove('bg-slate-800', 'text-slate-400', 'text-slate-500', 'text-amber-300', 'border', 'border-white/10', 'border-white/5', 'border-amber-400/25');
                 }
             });
 
@@ -1408,6 +1437,13 @@
         }
 
         async function comprarProducto(nombre, precio, daily, duracion) {
+            // Bloqueo estricto: requiere al menos 1 depósito aprobado antes de comprar cualquier plan
+            if (!tieneDepositoAprobadoUsuario()) {
+                abrirModalDeposito();
+                mostrarCartel("Para reservar cualquier destino y utilizar tus bonos o comisiones, primero debes realizar y aprobar al menos 1 depósito en tu cuenta.", "DEPÓSITO REQUERIDO", "🔒");
+                return;
+            }
+
             const mismoPlanEnCurso = buscarPlanActivoPorNombre(nombre);
             if (mismoPlanEnCurso) {
                 if (nombre === PLAN_UNICO_ECONOMY) {
@@ -1509,8 +1545,7 @@
             const monto = parseFloat(withdrawInput.value);
 
             // 2. Requiere tener al menos un depósito aprobado
-            const tieneDepositoAprobado = currentUserData.deposits && currentUserData.deposits.some(d => d.status === 'approved');
-            if (!tieneDepositoAprobado) {
+            if (!tieneDepositoAprobadoUsuario()) {
                 cerrarModal('modal-retiro');
                 mostrarCartel("Para solicitar un retiro primero debes realizar un depósito aprobado y tener un itinerario de viaje activo.", "DEPÓSITO REQUERIDO", "💳");
                 return;
